@@ -99,5 +99,7 @@ export function verifyWebhookSignature(
   );
   const manifest = `id:${dataId};request-id:${xRequestId};ts:${parts.ts};`;
   const hmac = crypto.createHmac('sha256', secret).update(manifest).digest('hex');
-  return hmac === parts.v1;
+  const a = Buffer.from(hmac);
+  const b = Buffer.from(String(parts.v1 ?? ''));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }

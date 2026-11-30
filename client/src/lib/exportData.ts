@@ -3,7 +3,10 @@
 const SEP = ';'; // Excel en español (Argentina) separa columnas con punto y coma
 
 function csvCell(v: unknown): string {
-  const s = String(v ?? '').replace(/\r?\n/g, ' ');
+  let s = String(v ?? '').replace(/\r?\n/g, ' ');
+  // Un texto que empieza con = + - @ lo ejecutaría Excel como fórmula (inyección de CSV): se neutraliza.
+  // Los teléfonos con formato "+54 387 123-4567" y los números negativos son seguros y se dejan.
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s) && !/^\+[\d\s().-]+$/.test(s)) s = "'" + s;
   return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

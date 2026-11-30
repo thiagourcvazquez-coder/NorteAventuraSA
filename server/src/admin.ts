@@ -1,13 +1,27 @@
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import crypto from 'node:crypto';
 import { getSupabase } from './supabase.js';
+import { safeEqual } from './security.js';
 
 export const adminRouter = Router();
 
 const TOKEN_TTL = '12h';
 
-function jwtSecret(): string {
-  return process.env.ADMIN_SECRET ?? process.env.ADMIN_PASSWORD ?? 'dev-secret';
+/**
+ * Clave con la que se firman los tokens del panel. Lo correcto es definir ADMIN_SECRET (texto largo
+ * y aleatorio). Si falta, se deriva de la contraseña (nunca más 'dev-secret') y se avisa en el log.
+ */
+let warnedSecret = false;
+function jwtSecret(): string | null {
+  if (process.env.ADMIN_SECRET) return process.env.ADMIN_SECRET;
+  const pwd = process.env.ADMIN_PASSWORD;
+  if (!pwd) return null;
+  if (!warnedSecret) {
+    warnedSecret = true;
+    console.warn('[admin] Falta ADMIN_SECRET: se firma con una clave derivada de ADMIN_PASSWORD. Definí ADMIN_SECRET en Vercel.');
+  }
+  return crypto.createHmac('sha256', pwd).update('norte-aventura-admin-jwt-v1').digest('hex');
 }
 
 /** POST /api/admin/login — { username, password } → { token } */
@@ -19,15 +33,19 @@ adminRouter.post('/login', (req: Request, res: Response) => {
     res.status(503).json({ error: 'ADMIN_PASSWORD no configurada' });
     return;
   }
-  if (expectedUser && username !== expectedUser) {
-    res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
+  // Se comparan siempre las dos cosas, en tiempo constante, para no revelar cuál falló.
+  const userOk = !expectedUser || safeEqual(String(username ?? ''), expectedUser);
+  const passOk = !!password && safeEqual(String(password), expected);
+  if (!userOk || !passOk) {
+    setTimeout(() => res.status(401).json({ error: 'Usuario o contraseña incorrectos' }), 600);
     return;
   }
-  if (!password || password !== expected) {
-    res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
+  const secret = jwtSecret();
+  if (!secret) {
+    res.status(503).json({ error: 'Panel sin configurar' });
     return;
   }
-  res.json({ token: jwt.sign({ role: 'admin' }, jwtSecret(), { expiresIn: TOKEN_TTL }) });
+  res.json({ token: jwt.sign({ role: 'admin' }, secret, { expiresIn: TOKEN_TTL, algorithm: 'HS256' }) });
 });
 
 /** Middleware: exige Bearer <jwt> válido. */
@@ -35,7 +53,9 @@ export function requireAdmin(req: Request, res: Response, next: NextFunction) {
   const header = req.headers.authorization ?? '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : '';
   try {
-    jwt.verify(token, jwtSecret());
+    const secret = jwtSecret();
+    if (!secret) throw new Error('sin secreto');
+    jwt.verify(token, secret, { algorithms: ['HS256'] });
     next();
   } catch {
     res.status(401).json({ error: 'No autorizado' });

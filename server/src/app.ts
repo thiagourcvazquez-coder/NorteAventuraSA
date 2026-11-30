@@ -5,9 +5,19 @@ import { getSupabase } from './supabase.js';
 import { buildWhatsAppUrl, type ReservationPayload } from './whatsapp.js';
 import { adminRouter } from './admin.js';
 import { getReviews } from './reviews.js';
+import { rateLimit, securityHeaders } from './security.js';
 import { createPreference, getPayment, mpEnabled, verifyWebhookSignature } from './mercadopago.js';
 
 const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+app.use(securityHeaders);
+
+// Límites por IP (defensa de base contra spam y fuerza bruta)
+const limitLogin = rateLimit({ name: 'login', windowMs: 15 * 60_000, max: 8, message: 'Demasiados intentos de ingreso. Esperá 15 minutos.' });
+const limitReserve = rateLimit({ name: 'reserve', windowMs: 10 * 60_000, max: 15 });
+const limitPay = rateLimit({ name: 'pay', windowMs: 10 * 60_000, max: 30 });
+const limitComment = rateLimit({ name: 'comment', windowMs: 60 * 60_000, max: 6 });
 
 const allowedOrigins = process.env.CORS_ORIGIN
   ?.split(',')
@@ -25,7 +35,7 @@ app.get('/api/health', (_req, res) => {
  * Registra la reserva en Supabase (si está configurado) y devuelve
  * el deep-link de WhatsApp para que el cliente confirme con la agencia.
  */
-app.post('/api/reservations', async (req, res) => {
+app.post('/api/reservations', limitReserve, async (req, res) => {
   const b = req.body as Partial<ReservationPayload>;
 
   const missing = ['excursionSlug', 'excursionName', 'customerName', 'phone', 'startDate', 'people']
@@ -35,9 +45,18 @@ app.post('/api/reservations', async (req, res) => {
     return;
   }
   const people = Number(b.people);
-  if (!Number.isInteger(people) || people < 1) {
-    res.status(400).json({ error: 'people debe ser un entero > 0' });
+  if (!Number.isInteger(people) || people < 1 || people > 60) {
+    res.status(400).json({ error: 'people debe ser un entero entre 1 y 60' });
     return;
+  }
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.startDate))) {
+    res.status(400).json({ error: 'startDate debe ser AAAA-MM-DD' });
+    return;
+  }
+  // Se recorta cada texto: nadie necesita mandar 5 MB en el campo "hotel".
+  for (const k of Object.keys(b) as (keyof ReservationPayload)[]) {
+    if (typeof b[k] === 'string') (b as Record<string, unknown>)[k] = (b[k] as string).slice(0, k === 'notes' ? 1000 : 160);
   }
 
   const payload: ReservationPayload = {
@@ -115,7 +134,7 @@ app.post('/api/reservations', async (req, res) => {
  * Genera el link de Checkout Pro de Mercado Pago para una reserva.
  * Body: { reservationId } (reserva ya creada en Supabase).
  */
-app.post('/api/payments/preference', async (req, res) => {
+app.post('/api/payments/preference', limitPay, async (req, res) => {
   if (!mpEnabled()) {
     res.status(503).json({ error: 'Mercado Pago no configurado (MP_ACCESS_TOKEN)' });
     return;
@@ -226,7 +245,8 @@ app.get('/api/comments', async (_req, res) => {
     .order('created_at', { ascending: false })
     .limit(60);
   if (error) {
-    res.status(500).json({ error: error.message });
+    console.error('[comments] select:', error.message);
+    res.status(500).json({ error: 'No se pudieron cargar los comentarios' });
     return;
   }
   res.json(data);
@@ -255,7 +275,7 @@ app.get('/api/reviews', async (_req, res) => {
  * POST /api/comments
  * El público deja su testimonio → queda 'pending' hasta moderación.
  */
-app.post('/api/comments', async (req, res) => {
+app.post('/api/comments', limitComment, async (req, res) => {
   const b = (req.body ?? {}) as {
     authorName?: string;
     authorLocation?: string;
@@ -282,18 +302,24 @@ app.post('/api/comments', async (req, res) => {
   const { error } = await supabase.from('comments').insert({
     author_name: authorName,
     author_location: b.authorLocation ? String(b.authorLocation).trim().slice(0, 80) : null,
-    excursion_id: b.excursionId || null,
+    excursion_id: /^[0-9a-f-]{36}$/i.test(String(b.excursionId ?? '')) ? b.excursionId : null,
     rating: Number.isInteger(rating) && rating >= 1 && rating <= 5 ? rating : 5,
     body,
     status: 'pending',
   });
   if (error) {
-    res.status(500).json({ error: error.message });
+    console.error('[comments] insert:', error.message);
+    res.status(500).json({ error: 'No se pudo guardar el comentario' });
     return;
   }
   res.status(201).json({ ok: true });
 });
 
+app.use('/api/admin/login', limitLogin);
+app.use('/api/admin', (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
 app.use('/api/admin', adminRouter);
 
 export default app;
