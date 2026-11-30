@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
+import { usePageTitle } from '../lib/seo';
 import { useLang } from '../i18n';
 
 export default function NotFound() {
   const { t } = useLang();
+  usePageTitle(t('nf.title'));
   return (
     <div className="mx-auto max-w-7xl px-4 pb-32 pt-48 text-center sm:px-6">
       <p className="text-6xl font-extrabold text-norte-yellow-dark">404</p>

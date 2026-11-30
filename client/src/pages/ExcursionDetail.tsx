@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePageTitle } from '../lib/seo';
 import { Link, useParams } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'motion/react';
 import type { Excursion } from '../types';
@@ -154,6 +155,8 @@ export default function ExcursionDetail() {
     };
   }, [slug]);
 
+  usePageTitle(excursion?.name, excursion?.shortDesc);
+
   if (loading) {
     return <div className="h-[100svh] animate-pulse bg-norte-green" />;
   }
@@ -288,7 +291,8 @@ export default function ExcursionDetail() {
         {/* Columna reserva */}
         <aside className="mt-10 lg:mt-0">
           <div className="lg:sticky lg:top-24">
-            <BookingForm excursion={excursion} />
+            {/* Las "a consultar" no se reservan ni se pagan online: solo consulta por WhatsApp */}
+            <BookingForm excursion={isConsult(excursion) ? { ...excursion, price: null } : excursion} />
           </div>
         </aside>
       </section>

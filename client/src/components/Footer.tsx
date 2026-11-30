@@ -21,8 +21,8 @@ export default function Footer() {
           <p className="mt-6 max-w-sm text-sm leading-relaxed text-norte-cream/60">{t('ft.desc')}</p>
           <div className="mt-8 flex gap-3">
             {[
-              { href: SOCIALS.facebook, label: 'Facebook', Icon: FacebookIcon, bg: 'bg-[#1877F2]' },
-              { href: SOCIALS.instagram, label: 'Instagram', Icon: InstagramIcon, bg: 'bg-[#E4405F]' },
+              { href: SOCIALS.facebook, label: 'Facebook', Icon: FacebookIcon, bg: 'bg-[#1877F2] text-white' },
+              { href: SOCIALS.instagram, label: 'Instagram', Icon: InstagramIcon, bg: 'bg-[#E4405F] text-white' },
               { href: SOCIALS.tiktok, label: 'TikTok', Icon: TikTokIcon, bg: 'bg-white text-black' },
             ].map(({ href, label, Icon, bg }) => (
               <a
@@ -31,7 +31,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={label}
-                className={`flex h-11 w-11 items-center justify-center rounded-full text-white ring-1 ring-white/15 transition hover:scale-110 ${bg}`}
+                className={`flex h-11 w-11 items-center justify-center rounded-full ring-1 ring-white/15 transition hover:scale-110 ${bg}`}
               >
                 <Icon />
               </a>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { usePageTitle } from '../lib/seo';
 import PhoneField from '../components/PhoneField';
 import PageBanner from '../components/PageBanner';
 import { MailIcon, MapPinIcon, WhatsAppIcon } from '../components/Icons';
@@ -10,6 +11,7 @@ const inputCls =
 
 export default function Contact() {
   const { t } = useLang();
+  usePageTitle(t('nav.contact'));
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');

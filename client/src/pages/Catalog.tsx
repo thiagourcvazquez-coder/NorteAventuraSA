@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useExcursions } from '../hooks';
+import { usePageTitle } from '../lib/seo';
 import { useLang } from '../i18n';
 import ExcursionCard from '../components/ExcursionCard';
 import PageBanner from '../components/PageBanner';
@@ -16,6 +17,7 @@ const origenFilters: { value: 'todas' | CategorySlug; key: 'cat.all' | 'nav.from
 export default function Catalog() {
   const { excursions, loading } = useExcursions();
   const { t } = useLang();
+  usePageTitle(t('cat.title'));
   const [params, setParams] = useSearchParams();
   const origen = (params.get('origen') ?? 'todas') as 'todas' | CategorySlug;
   const query = params.get('q') ?? '';

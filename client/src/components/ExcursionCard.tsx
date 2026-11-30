@@ -58,9 +58,13 @@ export default function ExcursionCard({
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-norte-green-dark via-norte-green-dark/30 to-transparent opacity-90 transition group-hover:opacity-100" />
 
-        <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-norte-cream/90 px-3 py-1.5 text-[11px] font-bold text-norte-green backdrop-blur">
-          <MapPinIcon className="h-3 w-3" />
-          {excursion.location}
+        <span
+          className={`absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-norte-cream/90 px-3 py-1.5 text-[11px] font-bold text-norte-green backdrop-blur ${
+            consult ? 'max-w-[calc(100%-8.5rem)]' : 'max-w-[calc(100%-2rem)]'
+          }`}
+        >
+          <MapPinIcon className="h-3 w-3 shrink-0" />
+          <span className="truncate">{excursion.location}</span>
         </span>
 
         {consult && (

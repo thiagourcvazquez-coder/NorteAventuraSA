@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom';
+import { usePageTitle } from '../lib/seo';
 import { useLang } from '../i18n';
 import { SunMark } from '../components/Motion';
 
@@ -12,6 +13,7 @@ export default function PaymentResult() {
   const state: State =
     raw === 'approved' ? 'approved' : raw === 'failure' || raw === 'rejected' ? 'failure' : 'pending';
 
+  usePageTitle(t(`pay.${state}_t`));
   return (
     <section className="flex min-h-[70vh] flex-col items-center justify-center px-5 pt-24 text-center">
       <SunMark

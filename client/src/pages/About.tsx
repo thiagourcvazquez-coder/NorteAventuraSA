@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { usePageTitle } from '../lib/seo';
 import { CheckIcon } from '../components/Icons';
 import PageBanner from '../components/PageBanner';
 import { useLang, type Key } from '../i18n';
@@ -7,6 +8,7 @@ const VALUE_KEYS: Key[] = ['ab.v1', 'ab.v2', 'ab.v3', 'ab.v4', 'ab.v5'];
 
 export default function About() {
   const { t } = useLang();
+  usePageTitle(t('nav.about'));
   return (
     <>
       <PageBanner eyebrow={t('ab.eyebrow')} title={t('ab.title')} />

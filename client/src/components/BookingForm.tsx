@@ -44,7 +44,9 @@ type PayMethod = 'mercadopago' | 'transferencia';
 
 export default function BookingForm({ excursion }: { excursion: Excursion }) {
   const { lang, t, tok } = useLang();
-  const [mode, setMode] = useState<Mode>('online');
+  // Sin precio = excursión "a consultar": no hay pago online, solo consulta por WhatsApp.
+  const consultOnly = excursion.price === null;
+  const [mode, setMode] = useState<Mode>(consultOnly ? 'whatsapp' : 'online');
   const [payMethod, setPayMethod] = useState<PayMethod>('mercadopago');
   const [startDate, setStartDate] = useState(tomorrow);
   const [people, setPeople] = useState(2);
@@ -176,7 +178,8 @@ export default function BookingForm({ excursion }: { excursion: Excursion }) {
         {excursion.priceNote && <p className="mt-1 text-xs text-norte-gray">{tok(excursion.priceNote)}</p>}
       </div>
 
-      {/* ---- cómo reservar ---- */}
+      {/* ---- cómo reservar (solo si se puede pagar online) ---- */}
+      {!consultOnly && (
       <div className="grid grid-cols-2 gap-2.5">
         <button
           type="button"
@@ -208,6 +211,7 @@ export default function BookingForm({ excursion }: { excursion: Excursion }) {
           <span className="text-[11px] font-medium leading-tight opacity-70">{t('bk.wa_sub')}</span>
         </button>
       </div>
+      )}
 
       {/* ---- fecha + personas ---- */}
       <div className="mt-5 grid grid-cols-2 gap-3">
