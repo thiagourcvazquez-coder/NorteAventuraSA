@@ -155,7 +155,7 @@ function Login({ onOk }: { onOk: () => void }) {
             </p>
           </div>
         </div>
-        <p className="mt-5 text-xs font-bold uppercase tracking-[0.22em] text-norte-yellow-dark">Backoffice</p>
+        <h1 className="mt-5 text-xs font-bold uppercase tracking-[0.22em] text-norte-yellow-dark">Backoffice</h1>
         <input
           value={username}
           onChange={(e) => setUsername(e.target.value)}
@@ -203,6 +203,13 @@ function Login({ onOk }: { onOk: () => void }) {
 }
 
 export default function Admin() {
+  useEffect(() => {
+    const m = document.createElement('meta');
+    m.name = 'robots';
+    m.content = 'noindex, nofollow';
+    document.head.appendChild(m);
+    return () => m.remove();
+  }, []);
   const [logged, setLogged] = useState(!!getAdminToken());
   const [tab, setTab] = useState<Tab>('dashboard');
   const [list, setList] = useState<AdminExcursion[] | null>(null);
