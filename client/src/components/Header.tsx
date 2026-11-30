@@ -4,14 +4,14 @@ import { AnimatePresence, motion } from 'motion/react';
 import { WhatsAppIcon } from './Icons';
 import { LangSwitch, useLang } from '../i18n';
 
-const LOGO_URL = 'https://norteaventura.com.ar/wp-content/uploads/2026/05/cropped-Logo-NA-transp-270x270.png';
+const LOGO_URL = '/img/2026/05/cropped-Logo-NA-transp-270x270.png';
 
 const links = [
-  { to: '/', key: 'nav.home', img: 'https://norteaventura.com.ar/wp-content/uploads/2025/03/IMG-20240503-WA0017.jpg' },
-  { to: '/excursiones?origen=salta', key: 'nav.from_salta', img: 'https://norteaventura.com.ar/wp-content/uploads/2025/04/Salta-Cachi-Iglesia-de-San-Jose-de-Cachi-1.jpg' },
-  { to: '/excursiones?origen=jujuy', key: 'nav.from_jujuy', img: 'https://norteaventura.com.ar/wp-content/uploads/2025/03/IMG-20240520-WA0124.jpg' },
-  { to: '/nosotros', key: 'nav.about', img: 'https://norteaventura.com.ar/wp-content/uploads/2025/03/IMG-20240503-WA0026.jpg' },
-  { to: '/contacto', key: 'nav.contact', img: 'https://norteaventura.com.ar/wp-content/uploads/2025/02/20220304_172731-scaled.jpg' },
+  { to: '/', key: 'nav.home', img: '/img/2025/03/IMG-20240503-WA0017.webp' },
+  { to: '/excursiones?origen=salta', key: 'nav.from_salta', img: '/img/2025/04/Salta-Cachi-Iglesia-de-San-Jose-de-Cachi-1.webp' },
+  { to: '/excursiones?origen=jujuy', key: 'nav.from_jujuy', img: '/img/2025/03/IMG-20240520-WA0124.webp' },
+  { to: '/nosotros', key: 'nav.about', img: '/img/2025/03/IMG-20240503-WA0026.webp' },
+  { to: '/contacto', key: 'nav.contact', img: '/img/2025/02/20220304_172731-scaled.webp' },
 ] as const;
 
 export default function Header() {

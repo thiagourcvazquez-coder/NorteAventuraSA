@@ -59,7 +59,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Traslado, seguro, guiado.',
     bookingLead: 'Reservá hasta 48hs antes sujeto a disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/04/Salta-Cachi-Iglesia-de-San-Jose-de-Cachi-1.jpg',
+      '/img/2025/04/Salta-Cachi-Iglesia-de-San-Jose-de-Cachi-1.webp',
   },
   {
     slug: 'salinas-grandes-purmamarca-desde-salta',
@@ -76,7 +76,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Traslado, seguro, guiado.',
     bookingLead: 'Reservá hasta 48hs antes sujeto a disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/04/20220515_153224.jpg',
+      '/img/2025/04/20220515_153224.webp',
   },
   {
     slug: 'cascada-escondida-san-lorenzo-salta',
@@ -95,7 +95,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Guía, seguro, snack.',
     bookingLead: 'Reservá hasta 48hs antes sujeto a disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/03/20250105_115140.jpg',
+      '/img/2025/03/20250105_115140.webp',
   },
   {
     slug: 'humahuaca-hornocal',
@@ -112,7 +112,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Traslado, seguro, guiado.',
     bookingLead: 'Reservá hasta 48hs antes sujeto a disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/03/IMG-20240520-WA0124.jpg',
+      '/img/2025/03/IMG-20240520-WA0124.webp',
     faqs: [
       {
         question: '¿Se visita el Hornocal, el Cerro de los 14 Colores?',
@@ -146,7 +146,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Traslado, seguro, guiado.',
     bookingLead: 'Reservá hasta 48hs antes sujeto a disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/03/20250126_174817-e1772563249896.jpg',
+      '/img/2025/03/20250126_174817-e1772563249896.webp',
   },
   {
     slug: 'city-tour-salta',
@@ -163,7 +163,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Traslado, seguro, guiado.',
     bookingLead: 'Reservá hasta 48hs antes sujeto a disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/02/Imagen.jpeg',
+      '/img/2025/02/Imagen.webp',
   },
   {
     slug: 'trekking-andino-llamas-patapampa-tilcara',
@@ -182,7 +182,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Guía local, llamas, seguro.',
     bookingLead: 'Reservá con anticipación, cupos limitados.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/03/IMG-20240503-WA0026.jpg',
+      '/img/2025/03/IMG-20240503-WA0026.webp',
   },
   {
     slug: 'caravana-de-llamas-centro-de-interpetacion-tilcara',
@@ -201,7 +201,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Guía local, llamas, seguro.',
     bookingLead: 'Reservá con anticipación, cupos limitados.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/03/IMG-20240503-WA0017.jpg',
+      '/img/2025/03/IMG-20240503-WA0017.webp',
   },
   {
     slug: 'excursion-humahuaca-hornocal-quebrada-de-las-senoritas',
@@ -219,7 +219,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Traslado, seguro, guiado.',
     bookingLead: 'Reservá hasta 48hs antes sujeto a disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/02/IMG-20250207-WA0023.jpg',
+      '/img/2025/02/IMG-20250207-WA0023.webp',
   },
   {
     slug: 'salinas-grandes-purmamarca-desde-tilcara',
@@ -236,7 +236,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Traslado, seguro, guiado.',
     bookingLead: 'Reservá hasta 48hs antes sujeto a disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/02/20220304_172731-scaled.jpg',
+      '/img/2025/02/20220304_172731-scaled.webp',
   },
   {
     slug: 'excursion-iruya-desde-tilcara',
@@ -253,7 +253,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Traslado, seguro, guiado.',
     bookingLead: 'Reservá con anticipación, cupos limitados.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/03/IMG-20250115-WA0075-e1772563433316.jpg',
+      '/img/2025/03/IMG-20250115-WA0075-e1772563433316.webp',
   },
   {
     slug: 'termas-de-jordan-un-tesoro-natural',
@@ -270,7 +270,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Traslado, seguro, guiado.',
     bookingLead: 'Reservá hasta 48hs antes sujeto a disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/04/IMG-20240715-WA0028-e1745460883211.jpg',
+      '/img/2025/04/IMG-20240715-WA0028-e1745460883211.webp',
   },
   {
     slug: 'cafayate-trekking-y-degustacion',
@@ -289,7 +289,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Guía, seguro.',
     bookingLead: 'Consultar disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/02/20240511_173856-e1745003053876.jpg',
+      '/img/2025/02/20240511_173856-e1745003053876.webp',
   },
   {
     slug: 'tren-a-las-nubes-san-antonio-de-los-cobres-salta',
@@ -307,7 +307,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Traslado, seguro, guiado.',
     bookingLead: 'Consultar disponibilidad y tarifas del tren.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/02/multimedia.grande.a0870cb228d1086f.5472656e2061206c6173204e756265735f6772616e64652e6a7067.jpg',
+      '/img/2025/02/multimedia.grande.a0870cb228d1086f.5472656e2061206c6173204e756265735f6772616e64652e6a7067.webp',
   },
   {
     slug: 'tren-solar-quebrada-jujuy',
@@ -325,7 +325,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Traslado, seguro, guiado.',
     bookingLead: 'Consultar disponibilidad y tarifas del tren.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/04/DJI_0679-2.jpg',
+      '/img/2025/04/DJI_0679-2.webp',
   },
   {
     slug: 'cerro-elefante-salta',
@@ -344,7 +344,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Guía, seguro.',
     bookingLead: 'Consultar disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/02/20240511_173856-e1745003053876.jpg',
+      '/img/2025/02/20240511_173856-e1745003053876.webp',
   },
   {
     slug: 'termas-de-jordan-desde-salta',
@@ -362,7 +362,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Traslado, seguro, guiado.',
     bookingLead: 'Consultar disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/04/IMG-20240715-WA0028-e1745460883211.jpg',
+      '/img/2025/04/IMG-20240715-WA0028-e1745460883211.webp',
   },
   {
     slug: 'yungas-jujenas',
@@ -381,7 +381,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Guía, seguro.',
     bookingLead: 'Consultar disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/03/20250105_115140.jpg',
+      '/img/2025/03/20250105_115140.webp',
   },
   {
     slug: 'cuevas-de-acisibi',
@@ -400,7 +400,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Guía, seguro.',
     bookingLead: 'Consultar disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/02/IMG-20250207-WA0023.jpg',
+      '/img/2025/02/IMG-20250207-WA0023.webp',
   },
   {
     slug: 'puente-del-diablo-la-poma',
@@ -419,7 +419,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Guía, seguro.',
     bookingLead: 'Consultar disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/03/20250126_174817-e1772563249896.jpg',
+      '/img/2025/03/20250126_174817-e1772563249896.webp',
   },
   {
     slug: 'iruya-trekking-2-dias',
@@ -438,7 +438,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Guía, seguro, logística de apoyo.',
     bookingLead: 'Consultar disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/03/IMG-20250115-WA0075-e1772563433316.jpg',
+      '/img/2025/03/IMG-20250115-WA0075-e1772563433316.webp',
   },
   {
     slug: 'castillos-de-huichaira-tilcara',
@@ -456,7 +456,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Guía, seguro.',
     bookingLead: 'Consultar disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/02/IMG-20250207-WA0023.jpg',
+      '/img/2025/02/IMG-20250207-WA0023.webp',
   },
   {
     slug: 'traslado-aeropuerto-jujuy-tilcara',
@@ -475,7 +475,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Traslado privado.',
     bookingLead: 'Coordinar con anticipación por WhatsApp.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/02/20220304_172731-scaled.jpg',
+      '/img/2025/02/20220304_172731-scaled.webp',
   },
   {
     slug: 'garganta-del-diablo-tilcara',
@@ -494,7 +494,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Guía, seguro.',
     bookingLead: 'Consultar disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/03/20250105_115140.jpg',
+      '/img/2025/03/20250105_115140.webp',
   },
   {
     slug: 'city-tour-pucara-tilcara',
@@ -512,7 +512,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Guía, seguro.',
     bookingLead: 'Consultar disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/03/IMG-20240503-WA0017.jpg',
+      '/img/2025/03/IMG-20240503-WA0017.webp',
   },
   {
     slug: 'salinas-grandes-nocturna',
@@ -530,7 +530,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Traslado, seguro, guiado.',
     bookingLead: 'Consultar disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/04/20220515_153224.jpg',
+      '/img/2025/04/20220515_153224.webp',
   },
   {
     slug: 'termas-de-reyes-lagunas-de-yala',
@@ -548,7 +548,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Traslado, seguro, guiado.',
     bookingLead: 'Consultar disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/04/IMG-20240715-WA0028-e1745460883211.jpg',
+      '/img/2025/04/IMG-20240715-WA0028-e1745460883211.webp',
   },
   {
     slug: 'cuevas-del-wayra',
@@ -567,7 +567,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Guía, seguro.',
     bookingLead: 'Consultar disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/03/IMG-20240520-WA0124.jpg',
+      '/img/2025/03/IMG-20240520-WA0124.webp',
   },
   {
     slug: 'inca-cueva-humahuaca',
@@ -586,7 +586,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Guía, seguro.',
     bookingLead: 'Consultar disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/02/IMG-20250207-WA0023.jpg',
+      '/img/2025/02/IMG-20250207-WA0023.webp',
   },
   {
     slug: 'laguna-de-pozuelo',
@@ -604,7 +604,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Traslado, seguro, guiado.',
     bookingLead: 'Consultar disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/04/20220515_153224.jpg',
+      '/img/2025/04/20220515_153224.webp',
   },
   {
     slug: 'cascadas-trekking-jujuy',
@@ -623,7 +623,7 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Guía, seguro.',
     bookingLead: 'Consultar disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/03/20250105_115140.jpg',
+      '/img/2025/03/20250105_115140.webp',
   },
   {
     slug: 'turismo-rural-jujuy',
@@ -642,6 +642,6 @@ export const FALLBACK_EXCURSIONS: Excursion[] = [
     included: 'Guía local, actividades con la comunidad.',
     bookingLead: 'Consultar disponibilidad.',
     imageUrl:
-      'https://norteaventura.com.ar/wp-content/uploads/2025/03/IMG-20240503-WA0026.jpg',
+      '/img/2025/03/IMG-20240503-WA0026.webp',
   },
 ];

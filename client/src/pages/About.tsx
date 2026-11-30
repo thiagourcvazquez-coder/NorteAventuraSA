@@ -33,22 +33,22 @@ export default function About() {
         </div>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:mt-0">
           <img
-            src="https://norteaventura.com.ar/wp-content/uploads/2025/03/IMG-20240520-WA0124.jpg"
+            src="/img/2025/03/IMG-20240520-WA0124.webp"
             alt="Hornocal"
             className="h-56 w-full rounded-2xl object-cover"
           />
           <img
-            src="https://norteaventura.com.ar/wp-content/uploads/2025/02/20220304_172731-scaled.jpg"
+            src="/img/2025/02/20220304_172731-scaled.webp"
             alt="Salinas Grandes"
             className="h-56 w-full rounded-2xl object-cover sm:mt-8"
           />
           <img
-            src="https://norteaventura.com.ar/wp-content/uploads/2025/03/IMG-20240503-WA0026.jpg"
+            src="/img/2025/03/IMG-20240503-WA0026.webp"
             alt="Trekking con llamas"
             className="h-56 w-full rounded-2xl object-cover"
           />
           <img
-            src="https://norteaventura.com.ar/wp-content/uploads/2025/03/20250105_115140.jpg"
+            src="/img/2025/03/20250105_115140.webp"
             alt="Cascada Escondida"
             className="h-56 w-full rounded-2xl object-cover sm:mt-8"
           />

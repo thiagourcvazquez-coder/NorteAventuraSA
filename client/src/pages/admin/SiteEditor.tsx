@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { adminFetch } from '../../lib/api';
 import { ImageUpload } from './ContentFields';
 
-export const DEFAULT_HERO = 'https://norteaventura.com.ar/wp-content/uploads/2025/04/DJI_0686.jpg';
+export const DEFAULT_HERO = '/img/2025/04/DJI_0686.webp';
 
 /** Pestaña "Sitio": foto principal (hero) de la página de inicio. */
 export default function SiteEditor() {

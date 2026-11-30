@@ -7,8 +7,8 @@ import CommentsAdmin from './CommentsAdmin';
 import ExcursionEditor from './ExcursionEditor';
 import SiteEditor from './SiteEditor';
 
-const LOGIN_BG = 'https://norteaventura.com.ar/wp-content/uploads/2025/04/DJI_0686.jpg';
-const LOGIN_LOGO = 'https://norteaventura.com.ar/wp-content/uploads/2026/05/cropped-Logo-NA-transp-270x270.png';
+const LOGIN_BG = '/img/2025/04/DJI_0686.webp';
+const LOGIN_LOGO = '/img/2026/05/cropped-Logo-NA-transp-270x270.png';
 
 export interface AdminExcursion {
   id: string;

@@ -14,7 +14,7 @@ import { SOCIALS } from '../data/socials';
 const Peak3D = lazy(() => import('../three/Peak3D'));
 
 const HERO_IMG =
-  'https://norteaventura.com.ar/wp-content/uploads/2025/04/DJI_0686.jpg';
+  '/img/2025/04/DJI_0686.webp';
 
 /** Orden pedido por el cliente (docx) para las listas de salidas diarias. */
 const DAILY_SALTA = [
