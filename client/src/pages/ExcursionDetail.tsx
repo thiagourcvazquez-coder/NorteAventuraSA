@@ -61,21 +61,6 @@ function DetailHero({ excursion }: { excursion: Excursion }) {
           }`}
         />
       )}
-      {/* Con foto propia: la foto va al fondo y el mapa va ENCIMA, en su propio panel (sin mezclar ni recortar la foto).
-          Así cualquier foto que se suba queda bien, sin depender de cómo esté armada. */}
-      {custom && mapOk && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute bottom-[30%] right-6 top-24 hidden aspect-[735/1000] max-w-[40%] overflow-hidden rounded-3xl bg-norte-green-dark shadow-2xl shadow-black/50 ring-1 ring-white/20 [@media(min-aspect-ratio:6/5)]:block xl:right-10"
-        >
-          <img
-            src={mapSrc}
-            alt=""
-            onError={() => setMapOk(false)}
-            className="h-full w-full object-cover object-left"
-          />
-        </div>
-      )}
       {withMap ? (
         <>
           {/* Arriba, apenas para el menú. Abajo, solo del lado del título: el mapa queda limpio. */}
@@ -85,7 +70,22 @@ function DetailHero({ excursion }: { excursion: Excursion }) {
       ) : (
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-norte-green-dark/85 via-norte-green-dark/25 to-norte-green-dark/45" />
       )}
-      <motion.div style={{ opacity: fade }} className="absolute inset-x-0 bottom-0">
+      {/* Con foto propia: la foto queda al fondo y el mapa va ENCIMA de todo (también de los degradés), con el borde
+          izquierdo difuminado contra la foto. El borde se difumina en el aire (antes del recorrido), así no tapa el destino. */}
+      {custom && mapOk && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 z-[5] hidden w-[54%] [@media(min-aspect-ratio:6/5)]:block [mask-image:linear-gradient(to_right,transparent_22%,black_38%)]"
+        >
+          <img
+            src={mapSrc}
+            alt=""
+            onError={() => setMapOk(false)}
+            className="absolute inset-y-0 right-0 h-full w-[76%] object-cover object-left"
+          />
+        </div>
+      )}
+      <motion.div style={{ opacity: fade }} className="absolute inset-x-0 bottom-0 z-10">
         <div className="mx-auto max-w-7xl px-5 pb-12 sm:px-8 sm:pb-16">
           <div className="mb-4 flex flex-wrap items-center gap-2.5">
             <p className="inline-flex items-center gap-2 rounded-full bg-norte-cream/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-norte-cream ring-1 ring-white/20 backdrop-blur">
