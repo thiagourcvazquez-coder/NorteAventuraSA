@@ -3,6 +3,7 @@ import { GALLERIES } from '../../data/galleries';
 import { adminFetch } from '../../lib/api';
 import { formatPrice } from '../../lib/format';
 import type { AdminExcursion } from './Admin';
+import CoverFramer from './CoverFramer';
 import { FaqEditor, GalleryEditor, ImageUpload, SectionsEditor, type ExcursionContent } from './ContentFields';
 
 const input =
@@ -25,6 +26,7 @@ const EMPTY: Partial<AdminExcursion> & { category: string } = {
   booking_lead: '',
   image_url: '',
   cover_url: '',
+  cover_pos: '',
   maps_query: '',
   is_active: true,
   display_order: 99,
@@ -51,6 +53,7 @@ function toDraft(e: AdminExcursion): Draft {
     booking_lead: e.booking_lead ?? '',
     image_url: e.image_url ?? '',
     cover_url: e.cover_url ?? '',
+    cover_pos: e.cover_pos ?? '',
     maps_query: e.maps_query ?? '',
     is_active: e.is_active,
     display_order: e.display_order,
@@ -73,6 +76,7 @@ const FIELD_TO_API: Record<string, string> = {
   booking_lead: 'bookingLead',
   image_url: 'imageUrl',
   cover_url: 'coverUrl',
+  cover_pos: 'coverPos',
   maps_query: 'mapsQuery',
   is_active: 'isActive',
   display_order: 'displayOrder',
@@ -206,12 +210,28 @@ function Form({
           <label className={label}>Portada de la excursión</label>
           <ImageUpload
             value={String(draft.cover_url ?? '')}
-            onChange={(u) => onChange('cover_url', u)}
+            onChange={(u) => {
+              onChange('cover_url', u);
+              onChange('cover_pos', ''); // foto nueva: el encuadre vuelve al inicial
+            }}
             folder="portadas"
             hint="Si la dejás vacía se usa la portada con mapa que ya tiene."
           />
         </div>
       </div>
+
+      {String(draft.cover_url ?? '') && (
+        <div className="mt-6">
+          <label className={label}>Encuadre de la portada (así se ve en el sitio, con el mapa)</label>
+          <CoverFramer
+            src={String(draft.cover_url)}
+            slug={String(draft.slug ?? '')}
+            name={String(draft.name ?? '')}
+            value={String(draft.cover_pos ?? '')}
+            onChange={(v) => onChange('cover_pos', v)}
+          />
+        </div>
+      )}
 
       <div className="mt-6 space-y-6 border-t border-norte-green/10 pt-5">
         {!content ? (
@@ -313,7 +333,7 @@ export default function ExcursionEditor({
         if (d[k] !== undefined) body[api] = d[k];
       }
       // strings vacíos → null en campos opcionales
-      for (const k of ['priceNote', 'schedule', 'included', 'bookingLead', 'imageUrl', 'coverUrl', 'mapsQuery']) {
+      for (const k of ['priceNote', 'schedule', 'included', 'bookingLead', 'imageUrl', 'coverUrl', 'coverPos', 'mapsQuery']) {
         if (body[k] === '') body[k] = null;
       }
       let id = String(d.id ?? '');

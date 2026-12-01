@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePageTitle } from '../lib/seo';
+import { coverStyles, parseCoverPos } from '../lib/coverPos';
 import { Link, useParams } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'motion/react';
 import type { Excursion } from '../types';
@@ -42,24 +43,27 @@ function DetailHero({ excursion }: { excursion: Excursion }) {
   const withMap = custom ? mapOk : useCover;
   const mapSrc = `/portadas/mapa/${excursion.slug}.webp`;
   const src = custom ?? (useCover ? `/portadas/${excursion.slug}.webp` : excursion.imageUrl);
+  const cs = coverStyles(parseCoverPos(excursion.coverPos)); // encuadre elegido en el panel
   const { t, tok } = useLang();
 
   return (
     <>
     <section ref={ref} className="relative isolate h-[100svh] min-h-[640px] overflow-hidden bg-norte-green">
       {src && (
+        <div className="absolute inset-0" style={custom ? cs.wrap : undefined}>
         <motion.img
           src={src}
           alt={excursion.name}
           onError={() => setUseCover(false)}
-          style={{ y, scale }}
+          style={custom ? { y, scale, ...cs.img } : { y, scale }}
           // La portada es foto (izq.) + mapa (der.), 2.1:1. Pantalla vertical (celular): se encuadra
           // sobre la foto. Pantalla horizontal: se corre a la derecha lo justo para que el mapa entre
           // entero (en 2.1:1 o más ancha no hay recorte lateral y se ve todo).
           className={`absolute inset-0 h-full w-full object-cover ${
-            custom ? 'object-[35%_50%]' : useCover ? 'object-[30%_50%] [@media(min-aspect-ratio:6/5)]:object-[85%_50%]' : ''
+            custom ? '' : useCover ? 'object-[30%_50%] [@media(min-aspect-ratio:6/5)]:object-[85%_50%]' : ''
           }`}
         />
+        </div>
       )}
       {withMap ? (
         <>

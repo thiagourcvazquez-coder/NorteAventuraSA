@@ -79,6 +79,7 @@ const FIELD_MAP: Record<string, string> = {
   bookingLead: 'booking_lead',
   imageUrl: 'image_url',
   coverUrl: 'cover_url',
+  coverPos: 'cover_pos',
   mapsQuery: 'maps_query',
   isActive: 'is_active',
   displayOrder: 'display_order',
@@ -90,6 +91,8 @@ function toRow(body: Record<string, unknown>) {
     if (k === 'category') continue; // se resuelve aparte
     if (body[k] !== undefined) row[col] = body[k];
   }
+  // encuadre de portada: solo "x y zoom" con números; cualquier otra cosa se descarta
+  if (typeof row.cover_pos === 'string' && !/^\d{1,3}(\.\d+)? \d{1,3}(\.\d+)? \d(\.\d+)?$/.test(row.cover_pos)) row.cover_pos = null;
   return row;
 }
 
@@ -210,7 +213,12 @@ adminRouter.post('/excursions', async (req: Request, res: Response) => {
     return;
   }
   row.category_id = catId;
-  const { data, error } = await supabase.from('excursions').insert(row).select().single();
+  let { data, error } = await supabase.from('excursions').insert(row).select().single();
+  if (error && /cover_pos/.test(error.message) && 'cover_pos' in row) {
+    // la columna todavía no existe (falta correr la migración): se guarda todo lo demás
+    delete row.cover_pos;
+    ({ data, error } = await supabase.from('excursions').insert(row).select().single());
+  }
   if (error) {
     res.status(500).json({ error: error.message });
     return;
@@ -238,12 +246,13 @@ adminRouter.put('/excursions/:id', async (req: Request, res: Response) => {
     res.status(400).json({ error: 'Nada para actualizar' });
     return;
   }
-  const { data, error } = await supabase
-    .from('excursions')
-    .update(row)
-    .eq('id', req.params.id)
-    .select()
-    .single();
+  const update = (r: Record<string, unknown>) => supabase.from('excursions').update(r).eq('id', req.params.id).select().single();
+  let { data, error } = await update(row);
+  if (error && /cover_pos/.test(error.message) && 'cover_pos' in row) {
+    // la columna todavía no existe (falta correr la migración): se guarda todo lo demás
+    delete row.cover_pos;
+    ({ data, error } = await update(row));
+  }
   if (error) {
     res.status(500).json({ error: error.message });
     return;

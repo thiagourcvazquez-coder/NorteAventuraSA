@@ -12,6 +12,7 @@ export const supabase: SupabaseClient | null =
 interface ExcursionRow {
   id: string;
   cover_url?: string | null;
+  cover_pos?: string | null;
   slug: string;
   name: string;
   location: string;
@@ -66,6 +67,7 @@ function rowToExcursion(r: ExcursionRow, sections: SectionMap): Excursion {
     bookingLead: r.booking_lead ?? undefined,
     imageUrl: r.image_url ?? undefined,
     coverUrl: r.cover_url ?? undefined,
+    coverPos: r.cover_pos ?? undefined,
     sections: sections.get(r.id),
     images:
       (r.excursion_images?.length

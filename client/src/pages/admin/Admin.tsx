@@ -26,6 +26,7 @@ export interface AdminExcursion {
   booking_lead: string | null;
   image_url: string | null;
   cover_url?: string | null;
+  cover_pos?: string | null;
   maps_query: string | null;
   is_active: boolean;
   display_order: number;

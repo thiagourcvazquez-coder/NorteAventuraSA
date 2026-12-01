@@ -32,6 +32,8 @@ export interface Excursion {
   imageUrl?: string;
   /** Portada propia (cargada desde el panel). Si no hay, se usa la portada con mapa. */
   coverUrl?: string;
+  /** Encuadre de la portada propia: "x y zoom" (foco en % y acercamiento). */
+  coverPos?: string;
   images?: string[];
   /** Bloques de título + descripción editables ("Disfrutá de la aventura"…). */
   sections?: { title: string; body: string }[];
