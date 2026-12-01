@@ -125,17 +125,17 @@ export default function Home() {
             </a>
             <div className="flex items-center gap-2.5">
               {[
-                { href: SOCIALS.facebook, label: 'Facebook', Icon: FacebookIcon },
-                { href: SOCIALS.instagram, label: 'Instagram', Icon: InstagramIcon },
-                { href: SOCIALS.tiktok, label: 'TikTok', Icon: TikTokIcon },
-              ].map(({ href, label, Icon }) => (
+                { href: SOCIALS.facebook, label: 'Facebook', Icon: FacebookIcon, bg: 'bg-[#1877F2] text-white' },
+                { href: SOCIALS.instagram, label: 'Instagram', Icon: InstagramIcon, bg: 'bg-[linear-gradient(45deg,#FEDA75_0%,#FA7E1E_25%,#D62976_50%,#962FBF_75%,#4F5BD5_100%)] text-white' },
+                { href: SOCIALS.tiktok, label: 'TikTok', Icon: TikTokIcon, bg: 'bg-white text-black' },
+              ].map(({ href, label, Icon, bg }) => (
                 <a
                   key={label}
                   href={href}
                   target="_blank"
                   rel="noreferrer"
                   aria-label={label}
-                  className="flex h-12 w-12 items-center justify-center rounded-full text-norte-cream ring-2 ring-white/40 backdrop-blur transition hover:bg-norte-yellow-dark hover:text-norte-green hover:ring-norte-yellow-dark"
+                  className={`flex h-12 w-12 items-center justify-center rounded-full shadow-lg shadow-black/30 ring-2 ring-white/70 transition hover:scale-110 ${bg}`}
                 >
                   <Icon className="h-5 w-5" />
                 </a>
