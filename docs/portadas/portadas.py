@@ -35,6 +35,10 @@ CACHE = os.path.join(BASE, 'cache')
 FONTS = os.path.join(BASE, '..', 'propuesta', 'assets', 'fonts')
 UA = 'NorteAventura-portadas/1.0'
 
+# Modo SOLO_MAPA=1: genera solo el mapa (sin foto), recortado, para ponerlo encima de cualquier foto subida desde el panel.
+SOLO = os.environ.get('SOLO_MAPA') == '1'
+SOLO_X0, SOLO_X1 = 0.575, 0.925  # tramo del lienzo que se conserva (incluye las etiquetas, sin la franja vacía de la derecha)
+
 W, H = 2100, 1000  # ~2.1:1, como el hero a pantalla completa en escritorio
 SS = 2  # supersampling para líneas y textos
 
@@ -84,7 +88,7 @@ P = {
     'POZUELOS': ('Laguna de los Pozuelos', -22.3800, -65.9800),
     'ABRA_PAMPA': ('Abra Pampa', -22.7220, -65.6970),
     'CALILEGUA': ('Parque Nacional Calilegua', -23.7600, -64.8500),
-    'ACSIBI': ('Cuevas de Acsibi', -25.3100, -66.3000),
+    'ACSIBI': ('Cuevas de Acisibi', -25.3100, -66.3000),
     'LA_POMA': ('La Poma', -24.7160, -66.2000),
     'CONCHAS': ('Quebrada de las Conchas', -25.8000, -65.6600),
     'MAIMARA': ('Maimará', -23.6240, -65.4080),
@@ -400,6 +404,8 @@ def portada(exc, variante):
     wobble = 22 * np.sin(np.linspace(0, math.pi * 1.6, H))[:, None]
     t = np.clip((xs - FADE_FROM - wobble) / (FADE_TO - FADE_FROM), 0, 1)
     a = (t * t * t * (t * (t * 6 - 15) + 10))[..., None]
+    if SOLO:
+        a = np.ones_like(a)
     out = photo_rgb * (1 - a) + map_rgb * a
     base = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).convert('RGBA')
 
@@ -546,11 +552,15 @@ def portada(exc, variante):
 
     # atribución
     f_attr = font('Regular', 11 * S)
-    d.text(((W - 18) * S, (H - 14) * S), 'Relieve: Mapzen/AWS Terrain · Rutas © OpenStreetMap', font=f_attr,
+    d.text((((int(SOLO_X1 * W) if SOLO else W) - 18) * S, (H - 14) * S), 'Relieve: Mapzen/AWS Terrain · Rutas © OpenStreetMap', font=f_attr,
            fill=v['ctx'][:3] + (90,), anchor='rs')
 
     layer = layer.resize((W, H), Image.LANCZOS)
     final = Image.alpha_composite(base, layer).convert('RGB')
+    if SOLO:
+        os.makedirs(os.path.join(OUT_ROOT, 'mapa'), exist_ok=True)
+        final.crop((int(SOLO_X0 * W), 0, int(SOLO_X1 * W), H)).save(os.path.join(OUT_ROOT, 'mapa', slug + '.png'))
+        return
     out_dir = os.path.join(OUT_ROOT, variante)
     os.makedirs(out_dir, exist_ok=True)
     final.save(os.path.join(out_dir, slug + '.jpg'), quality=86, optimize=True, progressive=True)
@@ -581,6 +591,11 @@ def main():
         print('->', e['slug'])
         for var in variantes:
             portada(e, var)
+        if SOLO:
+            md = os.path.join(SITE_DIR, 'mapa')
+            os.makedirs(md, exist_ok=True)
+            Image.open(os.path.join(OUT_ROOT, 'mapa', e['slug'] + '.png')).save(os.path.join(md, e['slug'] + '.webp'), quality=80, method=6)
+            continue
         if sitio:
             os.makedirs(SITE_DIR, exist_ok=True)
             img = Image.open(os.path.join(OUT_ROOT, PREDETERMINADA, e['slug'] + '.jpg'))

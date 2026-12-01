@@ -75,7 +75,7 @@ function DetailHero({ excursion }: { excursion: Excursion }) {
       {custom && mapOk && (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-0 z-[5] hidden w-[54%] [@media(min-aspect-ratio:6/5)]:block [mask-image:linear-gradient(to_right,transparent_22%,black_38%)]"
+          className="pointer-events-none absolute inset-y-0 right-0 z-[5] hidden w-[54%] [@media(min-aspect-ratio:6/5)]:block [mask-image:linear-gradient(to_right,transparent_10%,black_30%)]"
         >
           <img
             src={mapSrc}
