@@ -71,11 +71,11 @@ function DetailHero({ excursion }: { excursion: Excursion }) {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-norte-green-dark/85 via-norte-green-dark/25 to-norte-green-dark/45" />
       )}
       {/* Con foto propia: la foto queda al fondo y el mapa va ENCIMA de todo (también de los degradés), con el borde
-          izquierdo difuminado contra la foto. El borde se difumina en el aire (antes del recorrido), así no tapa el destino. */}
+          izquierdo difuminado de a poco contra la foto (empieza justo en el borde del mapa y llega a opaco antes del recorrido, sin corte). */}
       {custom && mapOk && (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-0 z-[5] hidden w-[54%] [@media(min-aspect-ratio:6/5)]:block [mask-image:linear-gradient(to_right,transparent_10%,black_30%)]"
+          className="pointer-events-none absolute inset-y-0 right-0 z-[5] hidden w-[54%] [@media(min-aspect-ratio:6/5)]:block [mask-image:linear-gradient(to_right,transparent_24%,rgba(0,0,0,0.12)_28%,rgba(0,0,0,0.4)_32%,rgba(0,0,0,0.72)_36%,rgba(0,0,0,0.92)_40%,black_43%)]"
         >
           <img
             src={mapSrc}
