@@ -1,7 +1,9 @@
 import { adminFetch } from './api';
 
-const MAX_SIDE = 2200;
-const MAX_BYTES = 3 * 1024 * 1024; // el server acepta hasta 4 MB (y Vercel 4,5 MB por pedido)
+// 1920 px alcanza para una portada a pantalla completa; más grande solo pesa y demora.
+const MAX_SIDE = 1920;
+const MAX_BYTES = 1.2 * 1024 * 1024; // el server acepta hasta 4 MB (y Vercel 4,5 MB por pedido)
+const SMALL = 450 * 1024; // una foto ya liviana y de buen tamaño se sube tal cual, sin recomprimir
 
 function canvasToBlob(c: HTMLCanvasElement, type: string, quality: number): Promise<Blob | null> {
   return new Promise((r) => c.toBlob(r, type, quality));
@@ -10,9 +12,13 @@ function canvasToBlob(c: HTMLCanvasElement, type: string, quality: number): Prom
 /** Achica y comprime la foto en el navegador para que suba rápido y no pese de más. */
 async function shrink(file: File): Promise<Blob> {
   if (file.type === 'image/gif') return file;
-  const bmp = await createImageBitmap(file);
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  if (file.size <= SMALL && ['image/jpeg', 'image/webp'].includes(file.type) && Math.max(bmp.width, bmp.height) <= MAX_SIDE) {
+    bmp.close();
+    return file;
+  }
   let side = MAX_SIDE;
-  let quality = 0.85;
+  let quality = 0.8;
   for (let i = 0; i < 5; i++) {
     const k = Math.min(1, side / Math.max(bmp.width, bmp.height));
     const c = document.createElement('canvas');
@@ -25,7 +31,7 @@ async function shrink(file: File): Promise<Blob> {
       return blob;
     }
     side *= 0.8;
-    quality = Math.max(0.6, quality - 0.08);
+    quality = Math.max(0.55, quality - 0.08);
   }
   bmp.close();
   throw new Error('No se pudo achicar la foto lo suficiente. Probá con una más liviana.');

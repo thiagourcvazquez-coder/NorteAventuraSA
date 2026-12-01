@@ -47,16 +47,21 @@ export function ImageUpload({
   const file = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [local, setLocal] = useState('');
 
   async function pick(f?: File) {
     if (!f) return;
     setBusy(true);
     setErr('');
+    const preview = URL.createObjectURL(f); // se ve al instante, mientras sube
+    setLocal(preview);
     try {
       onChange(await uploadImage(f, folder));
     } catch (e) {
       setErr((e as Error).message);
     }
+    setLocal('');
+    URL.revokeObjectURL(preview);
     setBusy(false);
     if (file.current) file.current.value = '';
   }
@@ -65,8 +70,8 @@ export function ImageUpload({
     <div>
       <div className="flex items-start gap-3">
         <div className="flex h-24 w-36 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-norte-green/10 ring-1 ring-norte-green/15">
-          {value ? (
-            <img src={value} alt="" className="h-full w-full object-cover" />
+          {local || value ? (
+            <img src={local || value} alt="" className={`h-full w-full object-cover ${busy ? 'opacity-60' : ''}`} />
           ) : (
             <span className="px-2 text-center text-[11px] font-semibold text-norte-gray">Sin foto</span>
           )}
@@ -115,16 +120,26 @@ export function GalleryEditor({ images, onChange }: { images: string[]; onChange
   async function add(files: FileList | null) {
     if (!files?.length) return;
     setErr('');
-    const urls: string[] = [];
-    try {
-      for (let i = 0; i < files.length; i++) {
-        setBusy(`Subiendo ${i + 1} de ${files.length}…`);
-        urls.push(await uploadImage(files[i], 'galeria'));
+    const list = Array.from(files);
+    const urls: (string | undefined)[] = new Array(list.length);
+    let next = 0;
+    let done = 0;
+    setBusy(`Subiendo 0 de ${list.length}…`);
+    // De a 3 fotos a la vez (más rápido que una por una); el orden de la galería se mantiene.
+    const worker = async () => {
+      while (next < list.length) {
+        const i = next++;
+        try {
+          urls[i] = await uploadImage(list[i], 'galeria');
+        } catch (e) {
+          setErr((e as Error).message);
+        }
+        setBusy(`Subiendo ${++done} de ${list.length}…`);
       }
-    } catch (e) {
-      setErr((e as Error).message);
-    }
-    if (urls.length) onChange([...images, ...urls]);
+    };
+    await Promise.all(Array.from({ length: Math.min(3, list.length) }, worker));
+    const ok = urls.filter((u): u is string => !!u);
+    if (ok.length) onChange([...images, ...ok]);
     setBusy('');
     if (file.current) file.current.value = '';
   }

@@ -61,16 +61,18 @@ function DetailHero({ excursion }: { excursion: Excursion }) {
           }`}
         />
       )}
+      {/* Con foto propia: la foto va al fondo y el mapa va ENCIMA, en su propio panel (sin mezclar ni recortar la foto).
+          Así cualquier foto que se suba queda bien, sin depender de cómo esté armada. */}
       {custom && mapOk && (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-0 hidden w-[48%] [@media(min-aspect-ratio:6/5)]:block [mask-image:linear-gradient(to_right,transparent,black_40%)]"
+          className="pointer-events-none absolute bottom-[30%] right-6 top-24 hidden aspect-[735/1000] max-w-[40%] overflow-hidden rounded-3xl bg-norte-green-dark shadow-2xl shadow-black/50 ring-1 ring-white/20 [@media(min-aspect-ratio:6/5)]:block xl:right-10"
         >
           <img
             src={mapSrc}
             alt=""
             onError={() => setMapOk(false)}
-            className="h-full w-full object-cover object-[40%_50%]"
+            className="h-full w-full object-cover object-left"
           />
         </div>
       )}
