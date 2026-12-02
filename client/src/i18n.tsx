@@ -81,7 +81,7 @@ const STR = {
     // ---- detalle
     'det.duration': 'Duración:',
     'det.difficulty': 'Dificultad:',
-    'det.enjoy': 'Disfrutá de la aventura',
+    'det.enjoy': 'Una aventura que no vas a olvidar',
     'det.included': 'Incluido',
     'det.when': 'Cuándo reservar:',
     'det.when_cta': 'Reservá ya y asegurá tu plaza.',
@@ -298,7 +298,7 @@ const STR = {
 
     'det.duration': 'Duration:',
     'det.difficulty': 'Difficulty:',
-    'det.enjoy': 'Enjoy the adventure',
+    'det.enjoy': 'An adventure you will never forget',
     'det.included': 'Included',
     'det.when': 'When to book:',
     'det.when_cta': 'Book now and secure your spot.',
