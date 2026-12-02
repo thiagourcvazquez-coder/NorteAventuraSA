@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import Header from './components/Header';
@@ -13,10 +14,13 @@ import Contact from './pages/Contact';
 import PaymentResult from './pages/PaymentResult';
 import Admin from './pages/admin/Admin';
 import NotFound from './pages/NotFound';
+import { initClickTracking, trackView } from './lib/track';
 
 export default function App() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith('/admin');
+  useEffect(initClickTracking, []);
+  useEffect(() => trackView(pathname), [pathname]);
   return (
     <div className="flex min-h-screen flex-col">
       <SmoothScroll />

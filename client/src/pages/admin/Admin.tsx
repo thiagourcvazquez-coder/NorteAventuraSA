@@ -6,6 +6,7 @@ import Finances from './Finances';
 import CommentsAdmin from './CommentsAdmin';
 import ExcursionEditor from './ExcursionEditor';
 import SiteEditor from './SiteEditor';
+import Analytics from './Analytics';
 
 const LOGIN_BG = '/img/2025/04/DJI_0686.webp';
 const LOGIN_LOGO = '/img/2026/05/cropped-Logo-NA-transp-270x270.png';
@@ -33,7 +34,7 @@ export interface AdminExcursion {
   categories: { slug: string } | { slug: string }[] | null;
 }
 
-type Tab = 'dashboard' | 'reservas' | 'finanzas' | 'comentarios' | 'excursiones' | 'sitio';
+type Tab = 'dashboard' | 'estadisticas' | 'reservas' | 'finanzas' | 'comentarios' | 'excursiones' | 'sitio';
 
 const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
   {
@@ -45,6 +46,15 @@ const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
         <rect x="14" y="3" width="7" height="5" rx="1.5" />
         <rect x="14" y="12" width="7" height="9" rx="1.5" />
         <rect x="3" y="16" width="7" height="5" rx="1.5" />
+      </svg>
+    ),
+  },
+  {
+    id: 'estadisticas',
+    label: 'Estadísticas',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+        <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
       </svg>
     ),
   },
@@ -328,6 +338,7 @@ export default function Admin() {
         <main className="flex-1 p-4 sm:p-6">
           <div className="rounded-2xl bg-norte-cream/40">
             {tab === 'dashboard' && <Dashboard go={(t) => setTab(t as Tab)} />}
+            {tab === 'estadisticas' && <Analytics excursions={list} />}
             {tab === 'reservas' && (
               <div className="rounded-2xl bg-white shadow-sm ring-1 ring-norte-green/10">
                 <Reservations />

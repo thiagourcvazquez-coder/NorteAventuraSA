@@ -315,6 +315,35 @@ app.post('/api/comments', limitComment, async (req, res) => {
   res.status(201).json({ ok: true });
 });
 
+/**
+ * POST /api/track — contador de visitas y clics, sin cookies ni datos personales.
+ * Body: { k: 'view'|'click', p: ruta, t?: destino del clic, v?: id anónimo, r?: origen }
+ * Responde siempre 204: si la tabla no existe todavía, simplemente no cuenta.
+ */
+const limitTrack = rateLimit({ name: 'track', windowMs: 10 * 60_000, max: 200 });
+app.post('/api/track', limitTrack, async (req, res) => {
+  res.sendStatus(204);
+  const b = (req.body ?? {}) as { k?: string; p?: string; t?: string; v?: string; r?: string };
+  const ua = String(req.headers['user-agent'] ?? '');
+  if (!['view', 'click'].includes(String(b.k)) || /bot|crawl|spider|headless|preview|facebookexternalhit|lighthouse/i.test(ua)) return;
+  const path = String(b.p ?? '').slice(0, 200);
+  if (!path.startsWith('/') || path.startsWith('/admin')) return;
+  const supabase = getSupabase();
+  if (!supabase) return;
+  const clean = (s: unknown, n: number) => (typeof s === 'string' && s.trim() ? s.trim().slice(0, n) : null);
+  const country = String(req.headers['x-vercel-ip-country'] ?? '').toUpperCase();
+  const { error } = await supabase.from('site_events').insert({
+    kind: b.k,
+    path,
+    target: b.k === 'click' ? clean(b.t, 30) : null,
+    visitor: clean(b.v, 40),
+    referrer: b.k === 'view' ? clean(b.r, 60) : null,
+    country: /^[A-Z]{2}$/.test(country) ? country : null,
+    device: /mobile|android|iphone|ipad/i.test(ua) ? 'celular' : 'compu',
+  });
+  if (error) console.warn('[track]', error.message);
+});
+
 app.use('/api/admin/login', limitLogin);
 app.use('/api/admin', (_req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');

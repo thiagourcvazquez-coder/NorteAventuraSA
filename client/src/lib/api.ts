@@ -1,4 +1,5 @@
 import type { ReservationRequest, ReservationResponse } from '../types';
+import { skipTracking } from './track';
 
 const BUSINESS_WHATSAPP = '5493874039502';
 const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
@@ -80,6 +81,7 @@ export async function adminLogin(username: string, password: string): Promise<bo
   if (!res.ok) return false;
   const { token } = (await res.json()) as { token: string };
   sessionStorage.setItem(ADMIN_KEY, token);
+  skipTracking(); // las visitas del equipo no se cuentan
   return true;
 }
 

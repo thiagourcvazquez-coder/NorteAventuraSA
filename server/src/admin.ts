@@ -488,6 +488,41 @@ adminRouter.get('/stats', async (_req: Request, res: Response) => {
   });
 });
 
+// ============================================================ estadísticas del sitio
+
+/** GET /api/admin/analytics?month=AAAA-MM — visitas, clics y reservas del mes, más el mes anterior. */
+adminRouter.get('/analytics', async (req: Request, res: Response) => {
+  const supabase = getSupabase();
+  if (!supabase) {
+    res.status(503).json({ error: 'Supabase no configurado' });
+    return;
+  }
+  const month = /^\d{4}-\d{2}$/.test(String(req.query.month)) ? String(req.query.month) : new Date().toISOString().slice(0, 7);
+  const [y, m] = month.split('-').map(Number);
+  const at = (yy: number, mm: number) => {
+    const d = new Date(Date.UTC(yy, mm - 1, 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-01T00:00:00-03:00`;
+  };
+  const range = { from: at(y, m), to: at(y, m + 1) };
+  const prev = { from: at(y, m - 1), to: range.from };
+
+  const [cur, old] = await Promise.all([
+    supabase.rpc('site_analytics', { p_from: range.from, p_to: range.to }),
+    supabase.rpc('site_analytics', { p_from: prev.from, p_to: prev.to }),
+  ]);
+  if (cur.error || old.error) {
+    // La tabla/función no existe hasta que se corre supabase/migration-estadisticas.sql
+    res.status(503).json({ error: 'Falta activar las estadísticas (correr migration-estadisticas.sql en Supabase).' });
+    return;
+  }
+  const reservas = async (r: { from: string; to: string }) => {
+    const { data } = await supabase.from('reservations').select('total,payment_status').gte('created_at', r.from).lt('created_at', r.to);
+    const rows = data ?? [];
+    return { count: rows.length, paid: rows.filter((x) => x.payment_status === 'approved').reduce((a, x) => a + Number(x.total ?? 0), 0) };
+  };
+  res.json({ month, current: cur.data, previous: old.data, reservations: await reservas(range), previousReservations: await reservas(prev) });
+});
+
 // ============================================================ finanzas
 
 const FIN_FIELDS: Record<string, string> = {

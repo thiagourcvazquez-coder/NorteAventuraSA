@@ -5,6 +5,7 @@ import PageBanner from '../components/PageBanner';
 import { MailIcon, MapPinIcon, WhatsAppIcon } from '../components/Icons';
 import { FacebookIcon, InstagramIcon, TikTokIcon } from '../components/Icons';
 import { useLang } from '../i18n';
+import { trackClick } from '../lib/track';
 
 const inputCls =
   'w-full rounded-lg border border-norte-green/20 bg-white px-3 py-2.5 text-sm text-norte-green outline-none transition focus:border-norte-yellow-dark focus:ring-2 focus:ring-norte-yellow/40';
@@ -21,6 +22,7 @@ export default function Contact() {
     const text = encodeURIComponent(
       `Hola Norte Aventura! Soy ${name} (tel: ${phone}).\n\n${message}`,
     );
+    trackClick('whatsapp');
     window.open(`https://wa.me/5493874039502?text=${text}`, '_blank', 'noopener');
   }
 
