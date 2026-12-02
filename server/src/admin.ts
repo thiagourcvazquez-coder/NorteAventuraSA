@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import { getSupabase } from './supabase.js';
 import { safeEqual } from './security.js';
+import { buildReservationMail, mailEnabled, sendMail } from './mail.js';
 
 export const adminRouter = Router();
 
@@ -486,6 +487,33 @@ adminRouter.get('/stats', async (_req: Request, res: Response) => {
     commentsPending: commentsPending.count ?? 0,
     excursionsActive: excursions.count ?? 0,
   });
+});
+
+/** POST /api/admin/test-email — manda un aviso de ejemplo para comprobar que los mails llegan. */
+adminRouter.post('/test-email', async (_req: Request, res: Response) => {
+  if (!mailEnabled()) {
+    res.status(503).json({ error: 'Falta configurar el mail: cargar MAIL_USER y MAIL_APP_PASSWORD en Vercel.' });
+    return;
+  }
+  const hoy = new Date().toISOString().slice(0, 10);
+  const m = buildReservationMail({
+    excursion: 'Aviso de prueba',
+    startDate: hoy,
+    people: 2,
+    total: 100000,
+    customer: 'Cliente de prueba',
+    phone: '+54 387 000 0000',
+    email: null,
+    notes: 'Este es un mensaje de prueba: si lo ves, los avisos de reservas funcionan.',
+    paid: false,
+    kind: 'nueva',
+  });
+  const r = await sendMail({ ...m, subject: 'Prueba de aviso - Norte Aventura' });
+  if (!r.ok) {
+    res.status(502).json({ error: `No se pudo enviar: ${r.error}` });
+    return;
+  }
+  res.json({ ok: true, to: process.env.MAIL_TO || process.env.MAIL_USER });
 });
 
 // ============================================================ estadísticas del sitio

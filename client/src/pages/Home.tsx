@@ -168,7 +168,7 @@ export default function Home() {
       <HorizontalShowcase items={featured} />
 
       {/* MANIFIESTO */}
-      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+      <section className="mx-auto max-w-6xl px-5 pb-12 pt-10 sm:px-8 sm:pb-16 sm:pt-14">
         <p className="mb-8 text-xs font-bold uppercase tracking-[0.25em] text-norte-yellow-dark">{t('home.eyebrow')}</p>
         <ScrollWords
           text={t('home.statement')}
@@ -185,7 +185,7 @@ export default function Home() {
       </section>
 
       {/* SALIDAS DIARIAS */}
-      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
+      <section className="mx-auto max-w-7xl px-5 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-14">
         <p className="text-xs font-bold uppercase tracking-[0.25em] text-norte-yellow-dark">{t('home.daily_eyebrow')}</p>
         <h2 className="display mt-3 text-[clamp(2.2rem,6vw,5rem)] text-norte-green">
           <SplitWords text={t('home.daily_title')} />

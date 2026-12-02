@@ -6,6 +6,7 @@ import { buildWhatsAppUrl, type ReservationPayload } from './whatsapp.js';
 import { adminRouter } from './admin.js';
 import { getReviews } from './reviews.js';
 import { rateLimit, securityHeaders } from './security.js';
+import { notifyReservation } from './mail.js';
 import { createPreference, getPayment, mpEnabled, verifyWebhookSignature } from './mercadopago.js';
 
 const app = express();
@@ -119,6 +120,22 @@ app.post('/api/reservations', limitReserve, async (req, res) => {
     } else {
       reservationId = data?.id ?? null;
     }
+    // Aviso al dueño por mail. Se espera acá porque en Vercel la función se congela al responder.
+    await Promise.race([
+      notifyReservation({
+        excursion: payload.excursionName,
+        startDate: payload.startDate,
+        people: payload.people,
+        total: excursion?.price ? excursion.price * payload.people : null,
+        customer: fullName,
+        phone: payload.phone,
+        email: payload.email,
+        notes,
+        paid: false,
+        kind: 'nueva',
+      }),
+      new Promise((r) => setTimeout(r, 9000)),
+    ]);
   } else {
     console.log('[reservations] Sin Supabase — reserva solo vía WhatsApp:', payload.excursionSlug);
   }
@@ -189,8 +206,15 @@ app.post('/api/payments/preference', limitPay, async (req, res) => {
  * Notificaciones de Mercado Pago → marca la reserva como pagada.
  */
 app.post('/api/payments/webhook', async (req, res) => {
-  res.sendStatus(200); // responder rápido a MP siempre
+  // En Vercel la función se congela al responder: se hace el trabajo y recién después se contesta.
+  try {
+    await handlePaymentWebhook(req);
+  } finally {
+    res.sendStatus(200); // a MP siempre se le responde 200
+  }
+});
 
+async function handlePaymentWebhook(req: express.Request) {
   const body = (req.body ?? {}) as { type?: string; data?: { id?: string | number } };
   const dataId = body.data?.id ?? (req.query.id as string | undefined);
   if (!dataId || (body.type && body.type !== 'payment')) return;
@@ -212,6 +236,10 @@ app.post('/api/payments/webhook', async (req, res) => {
     const supabase = getSupabase();
     if (!reservationId || !supabase) return;
 
+    // Mercado Pago reintenta los avisos: el mail del pago se manda una sola vez.
+    const { data: before } = await supabase.from('reservations').select('payment_status').eq('id', reservationId).single();
+    const yaAvisada = before?.payment_status === 'approved';
+
     await supabase
       .from('reservations')
       .update({
@@ -222,10 +250,33 @@ app.post('/api/payments/webhook', async (req, res) => {
       })
       .eq('id', reservationId);
     console.log(`[payments] Reserva ${reservationId} → ${payment.status}`);
+
+    if (payment.status === 'approved' && !yaAvisada) {
+      const { data: r } = await supabase
+        .from('reservations')
+        .select('customer_name, phone, email, start_date, people, total, notes, excursions(name)')
+        .eq('id', reservationId)
+        .single();
+      if (r) {
+        const ex = Array.isArray(r.excursions) ? r.excursions[0] : r.excursions;
+        await notifyReservation({
+          excursion: ex?.name ?? 'Excursión',
+          startDate: r.start_date,
+          people: r.people,
+          total: r.total,
+          customer: r.customer_name,
+          phone: r.phone,
+          email: r.email,
+          notes: r.notes,
+          paid: true,
+          kind: 'pagada',
+        });
+      }
+    }
   } catch (e) {
     console.error('[payments] Error en webhook:', e);
   }
-});
+}
 
 /**
  * GET /api/comments

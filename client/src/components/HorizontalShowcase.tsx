@@ -40,7 +40,7 @@ export default function HorizontalShowcase({ items }: { items: Excursion[] }) {
   };
 
   return (
-    <section className="bg-norte-cream py-20 sm:py-28">
+    <section className="bg-norte-cream pt-20 pb-10 sm:pt-28 sm:pb-12">
       <div className="mx-auto mb-8 flex w-full max-w-7xl items-end justify-between gap-4 px-5 sm:px-8">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-norte-yellow-dark">{t('show.eyebrow')}</p>

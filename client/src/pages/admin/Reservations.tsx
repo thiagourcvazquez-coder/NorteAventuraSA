@@ -25,6 +25,25 @@ const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
   cancelled: { label: 'Cancelada', cls: 'bg-red-100 text-red-700' },
 };
 
+/** Link de WhatsApp al cliente con el mensaje de confirmación ya escrito. */
+function confirmationLink(r: ReservationRow, exName: string): string {
+  let d = r.phone.replace(/\D/g, '').replace(/^00/, '');
+  if (d.startsWith('54') && !d.startsWith('549') && d.length === 12) d = `549${d.slice(2)}`; // celulares de Argentina
+  const fecha = new Date(`${r.start_date}T12:00:00`).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const nombre = r.customer_name.split(' ')[0];
+  const lines = [
+    `¡Hola ${nombre}! Te confirmamos tu reserva en Norte Aventura ✅`,
+    '',
+    `*${exName}*`,
+    `Fecha: ${fecha}`,
+    `Personas: ${r.people}`,
+    r.total ? `Total: ${formatPrice(r.total, 'es')}` : '',
+    '',
+    'Cualquier duda, escribinos por acá. ¡Te esperamos!',
+  ].filter((l, i, a) => l !== '' || (a[i - 1] !== '' && i > 0));
+  return `https://wa.me/${d}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
 export default function Reservations() {
   const [rows, setRows] = useState<ReservationRow[] | null>(null);
   const [error, setError] = useState('');
@@ -38,6 +57,17 @@ export default function Reservations() {
   useEffect(() => {
     load();
   }, [load]);
+
+  const [mailMsg, setMailMsg] = useState('');
+  async function testMail() {
+    setMailMsg('…');
+    try {
+      const r = await adminFetch<{ to: string }>('/test-email', { method: 'POST' });
+      setMailMsg(`✔ Mail de prueba enviado a ${r.to}. Revisá la bandeja de entrada (y Spam, por las dudas).`);
+    } catch (e) {
+      setMailMsg(`✘ ${(e as Error).message}`);
+    }
+  }
 
   const [toDelete, setToDelete] = useState<ReservationRow | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -115,6 +145,13 @@ export default function Reservations() {
           </button>
         ))}
         <div className="ml-auto flex flex-wrap items-center gap-2">
+          <button
+            onClick={testMail}
+            disabled={mailMsg === '…'}
+            className="rounded-full border border-norte-green/25 px-4 py-1.5 text-xs font-extrabold text-norte-green transition hover:bg-norte-green/5 disabled:opacity-60"
+          >
+            Probar aviso por mail
+          </button>
           <span className="text-xs font-bold text-norte-gray">Excursiones de:</span>
           <MonthFilter value={period} onChange={setPeriod} flexible />
           <button
@@ -140,6 +177,9 @@ export default function Reservations() {
           </button>
         </div>
       </div>
+      {mailMsg && mailMsg !== '…' && (
+        <p className={`border-b border-norte-green/10 px-5 py-2.5 text-xs font-bold ${mailMsg.startsWith('✔') ? 'text-norte-green-light' : 'text-red-600'}`}>{mailMsg}</p>
+      )}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[820px] text-left text-sm">
           <thead>
@@ -204,6 +244,17 @@ export default function Reservations() {
                     </select>
                   </td>
                   <td className="px-4 py-3 text-right">
+                    {r.status === 'confirmed' && (
+                      <a
+                        href={confirmationLink(r, ex?.name ?? 'tu excursión')}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[#25d366] px-3 py-1.5 text-xs font-extrabold text-white transition hover:brightness-95"
+                      >
+                        Avisar por WhatsApp
+                      </a>
+                    )}
+                    <br />
                     <button
                       onClick={() => setToDelete(r)}
                       className="text-xs font-bold text-red-600 hover:underline"
@@ -216,7 +267,6 @@ export default function Reservations() {
             })}
           </tbody>
         </table>
-        {!visible.length && <p className="p-6 text-sm text-norte-gray">No hay reservas con este estado.</p>}
       </div>
 
       {toDelete && (
