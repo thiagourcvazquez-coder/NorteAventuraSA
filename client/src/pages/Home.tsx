@@ -211,9 +211,6 @@ export default function Home() {
                       <span className="text-sm font-bold text-norte-green transition group-hover:text-norte-yellow-dark">
                         {e.name}
                       </span>
-                      <span className="shrink-0 text-xs font-extrabold uppercase tracking-wider text-norte-gray transition group-hover:text-norte-yellow-dark">
-                        →
-                      </span>
                     </Link>
                   </li>
                 ))}

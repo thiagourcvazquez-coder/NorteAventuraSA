@@ -216,7 +216,7 @@ export default function Dashboard({ go }: { go: (tab: string) => void }) {
         <div className="flex items-center justify-between">
           <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-norte-gray">Estado de las reservas</p>
           <button onClick={() => go('reservas')} className="text-xs font-bold text-norte-green-light hover:underline">
-            Ver todas →
+            Ver todas
           </button>
         </div>
         {resTotal > 0 ? (

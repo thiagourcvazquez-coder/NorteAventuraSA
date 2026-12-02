@@ -42,7 +42,16 @@ function DetailHero({ excursion }: { excursion: Excursion }) {
   const [mapOk, setMapOk] = useState(true);
   const withMap = custom ? mapOk : useCover;
   const mapSrc = `/portadas/mapa/${excursion.slug}.webp`;
-  const src = custom ?? (useCover ? `/portadas/${excursion.slug}.webp` : excursion.imageUrl);
+  // En celular (pantalla vertical) la portada compuesta 2.1:1 queda recortada a una tira: se usa la foto original.
+  const [tall, setTall] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-aspect-ratio: 6/5)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-aspect-ratio: 6/5)');
+    const on = () => setTall(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  const photoOnly = !custom && tall && !!excursion.imageUrl;
+  const src = custom ?? (useCover && !photoOnly ? `/portadas/${excursion.slug}.webp` : excursion.imageUrl);
   const cs = coverStyles(parseCoverPos(excursion.coverPos)); // encuadre elegido en el panel
   const { t, tok } = useLang();
 
@@ -60,7 +69,7 @@ function DetailHero({ excursion }: { excursion: Excursion }) {
           // sobre la foto. Pantalla horizontal: se corre a la derecha lo justo para que el mapa entre
           // entero (en 2.1:1 o más ancha no hay recorte lateral y se ve todo).
           className={`absolute inset-0 h-full w-full object-cover ${
-            custom ? '' : useCover ? 'object-[30%_50%] [@media(min-aspect-ratio:6/5)]:object-[85%_50%]' : ''
+            custom ? '' : useCover && !photoOnly ? 'object-[30%_50%] [@media(min-aspect-ratio:6/5)]:object-[85%_50%]' : ''
           }`}
         />
         </div>

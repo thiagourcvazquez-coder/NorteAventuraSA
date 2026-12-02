@@ -27,7 +27,7 @@ const STR = {
     'home.eyebrow': 'Quiénes somos',
     'home.statement':
       'Somos una agencia de turismo orientada al trekking y al turismo alternativo. Reimaginamos cada destino y le damos nuestro toque: ¡al estilo Norte Aventura!',
-    'home.more': 'Conocé más sobre nosotros →',
+    'home.more': 'Conocé más sobre nosotros',
     'home.daily_eyebrow': 'Salidas diarias',
     'home.daily_title': 'Excursiones todos los días',
     'home.daily_salta': 'Excursiones diarias desde Salta',
@@ -67,8 +67,8 @@ const STR = {
     // ---- showcase
     'show.eyebrow': 'Excursiones destacadas',
     'show.title': 'Elegí tu aventura',
-    'show.all': 'Ver todas →',
-    'show.catalog': 'Ver todo el catálogo →',
+    'show.all': 'Ver todas',
+    'show.catalog': 'Ver todo el catálogo',
 
     // ---- catálogo
     'cat.title': 'Todas las aventuras',
@@ -247,7 +247,7 @@ const STR = {
     'home.eyebrow': 'Who we are',
     'home.statement':
       'We are a tourism agency focused on trekking and alternative tourism. We reimagine every destination and give it our own touch: the Norte Aventura way!',
-    'home.more': 'Learn more about us →',
+    'home.more': 'Learn more about us',
     'home.daily_eyebrow': 'Daily departures',
     'home.daily_title': 'Excursions every day',
     'home.daily_salta': 'Daily excursions from Salta',
@@ -286,8 +286,8 @@ const STR = {
 
     'show.eyebrow': 'Featured excursions',
     'show.title': 'Choose your adventure',
-    'show.all': 'See all →',
-    'show.catalog': 'Browse the full catalog →',
+    'show.all': 'See all',
+    'show.catalog': 'Browse the full catalog',
 
     'cat.title': 'All the adventures',
     'cat.sub':
