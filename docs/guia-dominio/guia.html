@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Guía: pasar el dominio norteaventura.com.ar</title>
+<title>Guía: conectar norteaventura.com.ar a la página nueva</title>
 <style>
   @page { size: A4; margin: 0 }
   * { box-sizing: border-box; margin: 0; padding: 0 }
@@ -46,36 +46,41 @@
 <section class="page">
   <div class="top"><img src="../../client/public/img/2026/05/cropped-Logo-NA-transp-270x270.png" alt="Norte Aventura"><span>Guía paso a paso</span></div>
 
-  <h1>Cómo pasar el dominio <em>norteaventura.com.ar</em><br>a nombre del nuevo responsable</h1>
-  <p class="lead">Sirve para entregar la página web nueva sin perder la dirección que ya conocen los clientes. Lleva unos <b>15 minutos</b> y se hace desde la computadora o el celular.</p>
+  <h1>Cómo conectar <em>norteaventura.com.ar</em><br>a la página nueva</h1>
+  <p class="lead">El dominio <b>sigue siendo de Norte Aventura</b>: no se transfiere ni cambia de dueño. Solo hay que <b>cambiar hacia dónde apunta</b>, de la página vieja a la nueva. Lleva unos <b>10 minutos</b>.</p>
 
   <div class="box ok">
-    <b class="t">¿Qué es “transferir” un dominio .com.ar?</b>
-    Es <b>cambiar el titular</b> del dominio en <b>nic.ar</b> (el registro oficial de Argentina). El dominio no cambia, no se pierde y no se cobra de nuevo: solo pasa a estar a nombre de otra persona.
+    <b class="t">¿Qué se hace exactamente?</b>
+    Hoy el dominio apunta al hosting de la página vieja. Se cambia esa “dirección” para que apunte a la página nueva. El titular del dominio, la cuenta de nic.ar y el nombre <b>norteaventura.com.ar</b> quedan igual.
   </div>
 
-  <h2>Lo que necesitan tener a mano</h2>
+  <h2>Lo que necesita tener a mano el titular del dominio</h2>
   <div class="cols">
-    <div class="card"><h3>Quien entrega (actual titular)</h3><ul>
-      <li>Su <b>CUIT o CUIL</b></li><li>Su <b>Clave Fiscal</b> (la de ARCA / AFIP)</li><li>El <b>correo</b> con el que registró el dominio</li></ul></div>
-    <div class="card"><h3>Quien recibe (nuevo titular)</h3><ul>
-      <li>Su <b>CUIT o CUIL</b></li><li>Una <b>cuenta propia en nic.ar</b> ya creada</li><li>Su <b>Clave Fiscal</b> para aceptar el traspaso</li></ul></div>
+    <div class="card"><h3>Para entrar a nic.ar</h3><ul>
+      <li>Su <b>CUIT o CUIL</b></li><li>Su <b>Clave Fiscal</b> (la de ARCA / AFIP)</li></ul></div>
+    <div class="card"><h3>Para tener a mano</h3><ul>
+      <li>Los <b>datos de conexión</b> que le pasa quien desarrolla la web (cuadro de abajo)</li><li>Su <b>correo</b>, por si llega algún aviso</li></ul></div>
   </div>
 
-  <h2>Datos del traspaso</h2>
+  <h2>Datos de conexión (los completa quien desarrolla la web)</h2>
   <div class="form">
-    <div>Nombre del nuevo titular: <i></i></div>
-    <div>CUIT / CUIL del nuevo titular: <i></i></div>
-    <div>Correo del nuevo titular: <i></i></div>
+    <div>Servidor DNS 1: <i></i></div>
+    <div>Servidor DNS 2: <i></i></div>
     <div>Dominio: <span class="tag">norteaventura.com.ar</span></div>
   </div>
+  <p style="font-size:12px;color:#666">Normalmente son <b>ns1.vercel-dns.com</b> y <b>ns2.vercel-dns.com</b>. Se copian tal cual, sin espacios.</p>
 
   <div class="box bad">
     <b class="t">⚠ Muy importante: NO den de baja el dominio</b>
-    Si el dominio se da de baja, cualquier persona puede registrarlo y la empresa lo pierde. Lo que sí se cancela, más adelante, es el <b>hosting o la página vieja</b> (ver página 3).
+    Si el dominio se da de baja, cualquier persona puede registrarlo y la empresa lo pierde. Lo que se cancela, más adelante, es solo el <b>hosting o la página vieja</b> (ver página 3).
   </div>
 
-  <div class="foot"><span>Guía: traspaso del dominio norteaventura.com.ar</span><span>1 / 3</span></div>
+  <div class="box warn">
+    <b class="t">Antes de empezar, avisar una cosa</b>
+    ¿Usan <b>correos con ese dominio</b> (por ejemplo info@norteaventura.com.ar)? La página usa un Gmail, pero si hubiera casillas del dominio en el hosting viejo, hay que avisarlo <b>antes</b> para no perderlas.
+  </div>
+
+  <div class="foot"><span>Guía: conectar norteaventura.com.ar a la página nueva</span><span>1 / 3</span></div>
 </section>
 
 <!-- ===================== PÁGINA 2 ===================== -->
@@ -83,43 +88,41 @@
   <div class="top"><img src="../../client/public/img/2026/05/cropped-Logo-NA-transp-270x270.png" alt="Norte Aventura"><span>Guía paso a paso</span></div>
 
   <h1>Los pasos, <em>uno por uno</em></h1>
-  <p class="lead">Parte A la hace quien entrega el dominio. Parte B la hace quien lo recibe.</p>
+  <p class="lead">Los hace el titular del dominio, desde la computadora o el celular.</p>
 
-  <h2>Parte A · Quien entrega el dominio</h2>
   <div class="step"><div class="num">1</div><p>Entrar a <span class="tag">nic.ar</span> y tocar <b>Ingresar</b>.<small>Se usa el CUIT o CUIL y la Clave Fiscal.</small></p></div>
   <div class="step"><div class="num">2</div><p>Abrir <b>Mis dominios</b> y elegir <span class="tag">norteaventura.com.ar</span>.</p></div>
-  <div class="step"><div class="num">3</div><p>Buscar la opción <b>Transferir dominio</b> (también puede llamarse <b>Cambiar titular</b>).</p></div>
-  <div class="step"><div class="num">4</div><p>Escribir el <b>CUIT o CUIL del nuevo titular</b> (el que figura en la página anterior) y confirmar.<small>Revisar bien los números antes de confirmar.</small></p></div>
-
-  <h2>Parte B · Quien recibe el dominio</h2>
-  <div class="step"><div class="num">5</div><p>Entrar a <span class="tag">nic.ar</span> con su propia cuenta. Va a ver un <b>aviso de traspaso pendiente</b>; si no aparece, revisar el correo.</p></div>
-  <div class="step"><div class="num">6</div><p>Tocar <b>Aceptar</b> la transferencia.</p></div>
-  <div class="step"><div class="num">7</div><p>Verificar que <span class="tag">norteaventura.com.ar</span> aparezca en <b>Mis dominios</b> con el nuevo titular.<small>Puede demorar desde unas horas hasta un par de días.</small></p></div>
+  <div class="step"><div class="num">3</div><p>Buscar la opción <b>Delegar</b> (también puede llamarse <b>Cambiar DNS</b>, <b>Servidores DNS</b> o <b>Delegaciones</b>).</p></div>
+  <div class="step"><div class="num">4</div><p>Borrar los servidores que figuran (los del hosting viejo) y cargar los <b>dos servidores</b> del cuadro de la página 1.<small>Antes de borrarlos, sacarles una captura de pantalla o anotarlos: sirve para volver atrás si hiciera falta.</small></p></div>
+  <div class="step"><div class="num">5</div><p>Tocar <b>Guardar</b> o <b>Confirmar</b>.</p></div>
+  <div class="step"><div class="num">6</div><p><b>Avisar a quien desarrolla la web</b> que ya está hecho. Él termina la conexión del lado de la página nueva.<small>Los cambios pueden demorar desde minutos hasta 48 horas en verse en todos lados.</small></p></div>
 
   <div class="box warn">
-    <b class="t">Antes de transferir, avisar dos cosas</b>
-    <ul>
-      <li>¿Usan <b>correos con ese dominio</b> (por ejemplo info@norteaventura.com.ar)? Si dependen de la página vieja, hay que moverlos antes, para no perderlos.</li>
-      <li>¿Quién administra hoy la <b>página vieja</b> y su <b>hosting</b>? Hay que saber a quién pedirle la baja.</li>
-    </ul>
+    <b class="t">Si les piden “registros” en vez de servidores</b>
+    En algunos casos se conserva el hosting actual y solo se cambian dos registros DNS en su panel (Hostinger): un registro <b>A</b> y un registro <b>CNAME</b> que les pasa quien desarrolla la web. Es otra forma de lograr lo mismo; conviene hacerlo así <b>solo si usan correos del dominio</b> en ese hosting.
   </div>
 
-  <div class="foot"><span>Guía: traspaso del dominio norteaventura.com.ar</span><span>2 / 3</span></div>
+  <div class="box ok">
+    <b class="t">¿Qué pasa con la página vieja?</b>
+    Hasta que el cambio se completa, <b>la vieja sigue funcionando igual</b>. Cuando se completa, <b>norteaventura.com.ar pasa a mostrar la página nueva</b> y la vieja deja de verse en esa dirección. Sus datos siguen guardados en el hosting hasta que se cancele.
+  </div>
+
+  <div class="foot"><span>Guía: conectar norteaventura.com.ar a la página nueva</span><span>2 / 3</span></div>
 </section>
 
 <!-- ===================== PÁGINA 3 ===================== -->
 <section class="page">
   <div class="top"><img src="../../client/public/img/2026/05/cropped-Logo-NA-transp-270x270.png" alt="Norte Aventura"><span>Guía paso a paso</span></div>
 
-  <h1>Después del traspaso: <em>dar de baja la página vieja</em></h1>
+  <h1>Después del cambio: <em>dar de baja la página vieja</em></h1>
   <p class="lead">Se hace en orden, y <b>recién cuando la página nueva ya esté funcionando</b> con el dominio.</p>
 
   <div class="tl">
-    <div><b>1. Traspaso del dominio.</b> Quien recibe confirma que figura como titular en nic.ar.</div>
-    <div><b>2. Conectar la página nueva.</b> Quien desarrolla la web conecta el dominio al sitio nuevo (se cambian los DNS en nic.ar). Pueden pasar hasta 48 horas hasta que todos lo vean.</div>
+    <div><b>1. Cambiar el destino del dominio.</b> El titular carga los servidores en nic.ar (página 2).</div>
+    <div><b>2. Terminar la conexión.</b> Quien desarrolla la web conecta el dominio al sitio nuevo. Pueden pasar hasta 48 horas hasta que todos lo vean.</div>
     <div><b>3. Probar.</b> Abrir <b>norteaventura.com.ar</b> desde varios celulares y ver que carga la página nueva, con fotos, reservas y pagos.</div>
     <div><b>4. Mover los correos</b> (si los hay) a un servicio nuevo.</div>
-    <div><b>5. Dar de baja el hosting viejo.</b> Pedirle al proveedor del hosting que cancele el servicio. Conviene hacer antes una copia de seguridad por las dudas.</div>
+    <div><b>5. Dar de baja el hosting viejo.</b> Pedirle al proveedor que cancele el servicio. Antes conviene hacer una copia de seguridad por las dudas.</div>
   </div>
 
   <div class="cols" style="margin-top:14px">
@@ -128,19 +131,14 @@
   </div>
 
   <div class="box warn" style="margin-top:14px">
-    <b class="t">¿Qué pasa con la página vieja?</b>
-    Hasta que se conecta la página nueva, <b>la vieja sigue funcionando igual</b>: el traspaso solo cambia de quién es el dominio. Cuando se conecta la nueva, <b>norteaventura.com.ar pasa a mostrar la página nueva</b> y la vieja deja de verse en esa dirección. Los datos de la vieja siguen guardados en el hosting hasta que se cancele.
-  </div>
-
-  <div class="box warn" style="margin-top:14px">
     <b class="t">Renovación del dominio</b>
-    Los .com.ar se renuevan una vez al año desde nic.ar. Conviene dejar el <b>correo del nuevo titular</b> actualizado para recibir los avisos de vencimiento y activar la renovación automática, si está disponible.
+    Los .com.ar se renuevan una vez al año desde nic.ar. Conviene dejar un <b>correo actualizado</b> en la cuenta para recibir los avisos de vencimiento.
   </div>
 
   <h2>Resumen en una línea</h2>
-  <div class="box ok" style="font-size:15px">Se <b>cambia el titular</b> en nic.ar → se <b>conecta la web nueva</b> → se <b>prueba</b> → recién entonces se <b>cancela el hosting viejo</b>. El dominio <b>nunca</b> se da de baja.</div>
+  <div class="box ok" style="font-size:15px">Se <b>cambian los servidores</b> del dominio en nic.ar → se <b>termina la conexión</b> de la web nueva → se <b>prueba</b> → recién entonces se <b>cancela el hosting viejo</b>. El dominio <b>nunca</b> se da de baja.</div>
 
-  <div class="foot"><span>Guía: traspaso del dominio norteaventura.com.ar</span><span>3 / 3</span></div>
+  <div class="foot"><span>Guía: conectar norteaventura.com.ar a la página nueva</span><span>3 / 3</span></div>
 </section>
 
 </body>
