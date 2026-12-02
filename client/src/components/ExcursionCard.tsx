@@ -89,7 +89,7 @@ export default function ExcursionCard({
           <div className="mt-5 flex items-end justify-between">
             <div>
               {consult ? (
-                <span className="inline-flex items-center gap-2 rounded-full border-2 border-dashed border-norte-yellow px-4 py-2 text-sm font-extrabold uppercase tracking-wider text-norte-yellow">
+                <span className="inline-flex items-center gap-2 rounded-full bg-norte-yellow px-4 py-2 text-sm font-extrabold uppercase tracking-wider text-norte-green">
                   <WhatsAppIcon className="h-4 w-4" />
                   {t('card.consult')}
                 </span>

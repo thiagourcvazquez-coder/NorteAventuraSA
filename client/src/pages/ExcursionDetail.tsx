@@ -99,7 +99,7 @@ function DetailHero({ excursion }: { excursion: Excursion }) {
               {tok(originOf(excursion))}
             </p>
             {isConsult(excursion) && (
-              <p className="inline-flex items-center gap-2 rounded-full border-2 border-dashed border-norte-yellow px-4 py-[6px] text-xs font-extrabold uppercase tracking-[0.2em] text-norte-yellow">
+              <p className="inline-flex items-center gap-2 rounded-full bg-norte-yellow px-4 py-[6px] text-xs font-extrabold uppercase tracking-[0.2em] text-norte-green">
                 {t('card.consult_badge')}
               </p>
             )}
