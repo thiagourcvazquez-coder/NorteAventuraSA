@@ -178,8 +178,8 @@ function Form({
       </div>
       <div className="mt-4 grid gap-4">
         <div>
-          <label className={label}>Bajada corta (cards)</label>
-          <input className={input} value={String(draft.short_desc ?? '')} onChange={set('short_desc')} />
+          <label className={label}>Descripción para Google (no se ve en el sitio, máx. 160 caracteres)</label>
+          <input className={input} maxLength={160} value={String(draft.short_desc ?? '')} onChange={set('short_desc')} />
         </div>
         <div>
           <label className={label}>Descripción completa</label>
