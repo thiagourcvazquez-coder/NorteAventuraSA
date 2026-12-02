@@ -105,7 +105,7 @@ export default function ExcursionCard({
                 </>
               )}
             </div>
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-norte-yellow-dark text-norte-green transition duration-500 group-hover:rotate-45 group-hover:scale-110">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-norte-yellow text-norte-green transition duration-500 group-hover:rotate-45 group-hover:scale-110">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M7 17 17 7M8 7h9v9" />
               </svg>
