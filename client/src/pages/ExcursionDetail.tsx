@@ -219,7 +219,6 @@ export default function ExcursionDetail() {
           ) : (
             <div className="mt-10">
               <h2 className="text-2xl font-black leading-tight text-norte-green sm:text-3xl">{t('det.enjoy')}</h2>
-              <span aria-hidden className="mt-3 block h-1.5 w-16 rounded-full bg-norte-yellow" />
               <p className="mt-4 leading-relaxed text-norte-gray">{ex.description}</p>
             </div>
           )}
