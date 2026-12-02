@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { adminFetch } from '../../lib/api';
 import DatePicker from '../../components/ui/DatePicker';
 import { downloadCsv, printTable } from '../../lib/exportData';
+import MonthFilter, { periodLabel } from './MonthFilter';
 
 interface FinanceRow {
   id: string;
@@ -37,11 +38,6 @@ const fmt = (n: number) =>
 const card = 'rounded-2xl bg-norte-green p-6 sm:p-7';
 const field =
   'w-full rounded-xl bg-white/10 px-4 py-3 text-sm text-norte-cream placeholder:text-norte-cream/35 outline-none transition focus:bg-white/15 focus:ring-2 focus:ring-norte-yellow/50';
-
-function monthLabel(m: string) {
-  const [y, mo] = m.split('-').map(Number);
-  return new Date(y, mo - 1, 1).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
-}
 
 function Donut({ parts, total }: { parts: { value: number; color: string }[]; total: number }) {
   const r = 62;
@@ -118,12 +114,6 @@ export default function Finances() {
   const catTotal = catParts.reduce((a, p) => a + p.total, 0);
 
   const cats = form.type === 'income' ? INCOME_CATS : EXPENSE_CATS;
-
-  function shiftMonth(delta: number) {
-    const [y, m] = month.split('-').map(Number);
-    const d = new Date(y, m - 1 + delta, 1);
-    setMonth(d.toISOString().slice(0, 7));
-  }
 
   function startEdit(r: FinanceRow) {
     setEditing(r.id);
@@ -294,11 +284,8 @@ export default function Finances() {
       {/* ============ BALANCE DEL MES ============ */}
       <div className={card}>
         <div className="flex items-center justify-between">
-          <h3 className="display text-lg capitalize text-norte-cream">Balance de {monthLabel(month)}</h3>
-          <div className="flex gap-2">
-            <button onClick={() => shiftMonth(-1)} className="rounded-lg bg-white/10 px-3 py-1.5 text-norte-cream transition hover:bg-white/20" aria-label="Mes anterior">‹</button>
-            <button onClick={() => shiftMonth(1)} className="rounded-lg bg-white/10 px-3 py-1.5 text-norte-cream transition hover:bg-white/20" aria-label="Mes siguiente">›</button>
-          </div>
+          <h3 className="display text-lg capitalize text-norte-cream">Balance de {periodLabel(month)}</h3>
+          <MonthFilter value={month} onChange={setMonth} flexible tone="dark" />
         </div>
         <p className="display mt-4 text-4xl sm:text-5xl text-norte-cream">{fmt(balance)}</p>
         <p className="mt-1 text-xs font-semibold text-norte-cream/50">Ingresos menos egresos</p>
@@ -366,13 +353,13 @@ export default function Finances() {
       {/* ============ MOVIMIENTOS DEL MES ============ */}
       <div className={`${card} lg:col-span-2`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="display text-lg capitalize text-norte-cream">Movimientos de {monthLabel(month)}</h3>
+          <h3 className="display text-lg capitalize text-norte-cream">Movimientos de {periodLabel(month)}</h3>
           {!!monthRows.length && (
             <div className="flex gap-2">
               <button
                 onClick={() =>
                   downloadCsv(
-                    `movimientos-${month}`,
+                    `movimientos-${month || 'todos'}`,
                     ['Fecha', 'Tipo', 'Concepto', 'Categoría', 'Método', 'Monto', 'Notas'],
                     monthRows.map((r) => [r.date, r.type === 'income' ? 'Ingreso' : 'Egreso', r.concept, r.category, METHOD_LABEL[r.method] ?? r.method, Number(r.amount), r.notes ?? '']),
                   )
@@ -384,7 +371,7 @@ export default function Finances() {
               <button
                 onClick={() =>
                   printTable({
-                    title: `Movimientos de ${monthLabel(month)}`,
+                    title: `Movimientos de ${periodLabel(month)}`,
                     subtitle: 'Ingresos y egresos del mes',
                     headers: ['Fecha', 'Concepto', 'Categoría', 'Método', 'Monto'],
                     rows: monthRows.map((r) => [r.date, r.concept, r.category, METHOD_LABEL[r.method] ?? r.method, `${r.type === 'income' ? '+' : '−'}${fmt(r.amount)}`]),

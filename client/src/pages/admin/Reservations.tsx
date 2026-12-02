@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { adminFetch } from '../../lib/api';
 import { formatPrice } from '../../lib/format';
 import { downloadCsv, printTable, todayStamp } from '../../lib/exportData';
+import MonthFilter, { periodLabel } from './MonthFilter';
 
 export interface ReservationRow {
   id: string;
@@ -28,6 +29,7 @@ export default function Reservations() {
   const [rows, setRows] = useState<ReservationRow[] | null>(null);
   const [error, setError] = useState('');
   const [filter, setFilter] = useState<'all' | 'pending' | 'confirmed' | 'cancelled'>('all');
+  const [period, setPeriod] = useState(''); // '' = todas, 'AAAA' = año, 'AAAA-MM' = mes (fecha de la excursión)
 
   const load = useCallback(
     () => adminFetch<ReservationRow[]>('/reservations').then(setRows).catch((e) => setError(e.message)),
@@ -67,7 +69,8 @@ export default function Reservations() {
   if (!rows) return <p className="p-6 text-sm text-norte-gray">Cargando reservas</p>;
   if (!rows.length) return <p className="p-6 text-sm text-norte-gray">Todavía no hay reservas.</p>;
 
-  const visible = filter === 'all' ? rows : rows.filter((r) => r.status === filter);
+  const inPeriod = rows.filter((r) => r.start_date.startsWith(period));
+  const visible = filter === 'all' ? inPeriod : inPeriod.filter((r) => r.status === filter);
 
   // Datos planos para Excel / papel (lo que se ve filtrado en pantalla)
   const exHeaders = ['Fecha de la excursión', 'Excursión', 'Cliente', 'Teléfono', 'Email', 'Personas', 'Total', 'Pago', 'Estado', 'Notas', 'Reservada el'];
@@ -95,7 +98,7 @@ export default function Reservations() {
       <div className="flex flex-wrap items-center gap-2 border-b border-norte-green/10 px-5 py-3">
         {(
           [
-            ['all', `Todas (${rows.length})`],
+            ['all', `Todas (${inPeriod.length})`],
             ['pending', 'Pendientes'],
             ['confirmed', 'Confirmadas'],
             ['cancelled', 'Canceladas'],
@@ -111,9 +114,11 @@ export default function Reservations() {
             {label}
           </button>
         ))}
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <span className="text-xs font-bold text-norte-gray">Excursiones de:</span>
+          <MonthFilter value={period} onChange={setPeriod} flexible />
           <button
-            onClick={() => downloadCsv(`reservas-${todayStamp()}`, exHeaders, exRows)}
+            onClick={() => downloadCsv(`reservas-${period || todayStamp()}`, exHeaders, exRows)}
             className="rounded-full bg-norte-yellow px-4 py-1.5 text-xs font-extrabold text-norte-green transition hover:bg-norte-yellow-dark"
           >
             Descargar Excel
@@ -122,7 +127,7 @@ export default function Reservations() {
             onClick={() =>
               printTable({
                 title: 'Reservas',
-                subtitle: `${filterLabel} · ${visible.length} reservas`,
+                subtitle: `${filterLabel} · excursiones de ${periodLabel(period)} · ${visible.length} reservas`,
                 headers: ['Fecha', 'Excursión', 'Cliente', 'Teléfono', 'Pers.', 'Total', 'Pago', 'Estado'],
                 rows: exRows.map((r) => [r[0], r[1], r[2], r[3], r[5], r[6] === '' ? '—' : formatPrice(Number(r[6]), 'es'), r[7], r[8]]),
                 summary: [`Total de las reservas listadas: ${formatPrice(totalSum, 'es')}`],
@@ -150,6 +155,13 @@ export default function Reservations() {
             </tr>
           </thead>
           <tbody className="divide-y divide-norte-green/10">
+            {!visible.length && (
+              <tr>
+                <td colSpan={8} className="px-4 py-8 text-center text-sm text-norte-gray">
+                  No hay reservas para {periodLabel(period)}.
+                </td>
+              </tr>
+            )}
             {visible.map((r) => {
               const ex = Array.isArray(r.excursions) ? r.excursions[0] : r.excursions;
               const st = STATUS_LABEL[r.status] ?? STATUS_LABEL.pending;

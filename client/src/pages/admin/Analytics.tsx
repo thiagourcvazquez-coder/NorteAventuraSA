@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { adminFetch } from '../../lib/api';
 import type { AdminExcursion } from './Admin';
+import MonthFilter from './MonthFilter';
 
 interface Period {
   views: number;
@@ -144,12 +145,6 @@ export default function Analytics({ excursions }: { excursions: AdminExcursion[]
     adminFetch<Data>(`/analytics?month=${month}`).then(setData).catch((e) => setError(e.message));
   }, [month]);
 
-  function shift(delta: number) {
-    const [y, m] = month.split('-').map(Number);
-    const d = new Date(y, m - 1 + delta, 1);
-    setMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
-  }
-
   const names = new Map((excursions ?? []).map((e) => [e.slug, e.name]));
   const pageName = (p: string) => {
     if (p === '/') return 'Inicio';
@@ -170,10 +165,7 @@ export default function Analytics({ excursions }: { excursions: AdminExcursion[]
     <div className="grid gap-5 p-5 sm:p-7 lg:grid-cols-4">
       <div className="flex items-center justify-between lg:col-span-4">
         <h3 className="display text-xl capitalize text-norte-green">{monthLabel(month)}</h3>
-        <div className="flex gap-2">
-          <button onClick={() => shift(-1)} className="rounded-lg bg-norte-green px-3.5 py-1.5 text-norte-cream transition hover:bg-norte-green-light" aria-label="Mes anterior">‹</button>
-          <button onClick={() => shift(1)} className="rounded-lg bg-norte-green px-3.5 py-1.5 text-norte-cream transition hover:bg-norte-green-light" aria-label="Mes siguiente">›</button>
-        </div>
+        <MonthFilter value={month} onChange={setMonth} />
       </div>
 
       {error && <p className="rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-600 lg:col-span-4">{error}</p>}
