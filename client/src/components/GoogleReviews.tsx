@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { fetchGoogleReviews, type GoogleReviewsData } from '../lib/api';
 import { useLang } from '../i18n';
 import InfiniteStrip from './InfiniteStrip';
+import saved from '../data/googleReviews.json';
 
 /** "G" oficial de Google (cuatro colores). */
 function GoogleG({ className = 'h-5 w-5' }: { className?: string }) {
@@ -78,7 +79,11 @@ export default function GoogleReviews() {
     fetchGoogleReviews(lang).then(setD);
   }, [lang]);
 
-  const reviews = d?.reviews.filter((r) => r.text.trim()) ?? [];
+  // Google solo entrega 5 reseñas por la API: se suman las guardadas en el sitio (sin repetir las que llegan en vivo).
+  const live = d?.reviews.filter((r) => r.text.trim()) ?? [];
+  const known = new Set(live.map((r) => r.author.trim().toLowerCase()));
+  const extra = (saved as GoogleReviewsData['reviews']).filter((r) => !known.has(r.author.trim().toLowerCase()));
+  const reviews = [...live, ...extra].map((r) => ({ ...r, photo: r.photo && r.photo.includes('=') ? r.photo : r.photo ? `${r.photo}=s96-c` : null }));
   if (!d || !reviews.length) return null;
 
   const rating = d.rating ?? 5;
