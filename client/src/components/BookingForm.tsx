@@ -381,6 +381,15 @@ export default function BookingForm({ excursion }: { excursion: Excursion }) {
                 <span className="flex-1">
                   <span className="block text-sm font-extrabold text-norte-green">{t(o.t1)}</span>
                   <span className="block text-xs text-norte-gray">{t(o.t2)}</span>
+                  {o.v === 'mercadopago' && (
+                    <span className="mt-2 flex flex-wrap gap-1.5">
+                      {['Visa', 'Mastercard', 'American Express', 'Naranja X', 'Cabal', t('bk.pay_debit'), t('bk.pay_prepaid')].map((c) => (
+                        <span key={c} className="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-norte-green ring-1 ring-norte-green/15">
+                          {c}
+                        </span>
+                      ))}
+                    </span>
+                  )}
                 </span>
                 {o.v === 'mercadopago' && (
                   <span className="rounded-md bg-[#00b1ea] px-2 py-1 text-[10px] font-black italic text-white">MP</span>
