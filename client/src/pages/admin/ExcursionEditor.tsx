@@ -291,6 +291,23 @@ export default function ExcursionEditor({
   const [err, setErr] = useState('');
   const [q, setQ] = useState('');
   const [content, setContent] = useState<ExcursionContent | null>(null);
+  const [toDelete, setToDelete] = useState<AdminExcursion | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  async function confirmDelete() {
+    if (!toDelete) return;
+    setDeleting(true);
+    try {
+      await adminFetch(`/excursions/${toDelete.id}`, { method: 'DELETE' });
+      if (editing?.id === toDelete.id) setEditing(null);
+      setToDelete(null);
+      reload();
+    } catch (e) {
+      setErr((e as Error).message);
+      setToDelete(null);
+    }
+    setDeleting(false);
+  }
 
   async function openEdit(e: AdminExcursion) {
     setEditing(toDraft(e));
@@ -443,6 +460,12 @@ export default function ExcursionEditor({
               >
                 Editar
               </button>
+              <button
+                onClick={() => setToDelete(e)}
+                className="rounded-full px-4 py-1.5 text-xs font-extrabold text-red-600 ring-1 ring-red-200 transition hover:bg-red-600 hover:text-white"
+              >
+                Eliminar
+              </button>
             </div>
             {!creating && editing?.id === e.id && (
               <Form
@@ -459,6 +482,42 @@ export default function ExcursionEditor({
           </li>
         ))}
       </ul>
+      {toDelete && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-5"
+          onClick={() => !deleting && setToDelete(null)}
+        >
+          <div className="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <p className="display text-xl text-norte-green">¿Eliminar esta excursión?</p>
+            <div className="mt-4 rounded-2xl bg-norte-cream p-4 text-sm text-norte-green">
+              <p className="font-extrabold">{toDelete.name}</p>
+              <p className="text-norte-gray">{toDelete.location}</p>
+            </div>
+            <p className="mt-4 text-sm font-semibold text-red-600">
+              Se borra para siempre, con sus fotos y preguntas, y no se puede deshacer. Las reservas que ya tiene quedan guardadas
+              pero sin excursión asignada. Si solo querés que no se vea en el sitio, usá “Editar” y desactivala.
+            </p>
+            <div className="mt-6 flex gap-3">
+              <button
+                onClick={confirmDelete}
+                disabled={deleting}
+                className="rounded-full bg-red-600 px-6 py-2.5 text-sm font-extrabold text-white transition hover:bg-red-700 disabled:opacity-60"
+              >
+                {deleting ? 'Eliminando' : 'Sí, eliminar'}
+              </button>
+              <button
+                onClick={() => setToDelete(null)}
+                disabled={deleting}
+                className="rounded-full px-6 py-2.5 text-sm font-bold text-norte-gray ring-1 ring-norte-green/20 hover:text-norte-green"
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

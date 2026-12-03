@@ -293,6 +293,28 @@ async function replaceChildren(
 
 const str = (v: unknown, max = 4000) => String(v ?? '').trim().slice(0, max);
 
+/**
+ * DELETE /api/admin/excursions/:id — elimina la excursión (no se puede deshacer).
+ * Sus fotos, preguntas frecuentes y bloques se borran con ella; las reservas quedan sin excursión asignada.
+ */
+adminRouter.delete('/excursions/:id', async (req: Request, res: Response) => {
+  const supabase = getSupabase();
+  if (!supabase) {
+    res.status(503).json({ error: 'Supabase no configurado' });
+    return;
+  }
+  const { data, error } = await supabase.from('excursions').delete().eq('id', req.params.id).select('id');
+  if (error) {
+    res.status(500).json({ error: error.message });
+    return;
+  }
+  if (!data?.length) {
+    res.status(404).json({ error: 'Excursión no encontrada' });
+    return;
+  }
+  res.json({ ok: true });
+});
+
 /** GET /api/admin/excursions/:id/content — preguntas frecuentes, fotos y bloques de texto. */
 adminRouter.get('/excursions/:id/content', async (req: Request, res: Response) => {
   const supabase = getSupabase();
