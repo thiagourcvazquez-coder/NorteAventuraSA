@@ -90,3 +90,19 @@ export function TikTokIcon({ className = 'h-5 w-5' }: IconProps) {
     </svg>
   );
 }
+
+export function HomeIcon({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className} aria-hidden>
+      <path strokeLinecap="round" strokeLinejoin="round" d="m3 11.5 9-8 9 8M5.5 10v10h13V10M10 20v-5.5h4V20" />
+    </svg>
+  );
+}
+
+export function UsersIcon({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className} aria-hidden>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.5v-1a4.5 4.5 0 0 0-4.5-4.5h-2A4.5 4.5 0 0 0 4 18.5v1M9.5 11a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5ZM20 19.5v-1a4.5 4.5 0 0 0-3-4.24M15.5 4.7a3.25 3.25 0 0 1 0 6.1" />
+    </svg>
+  );
+}

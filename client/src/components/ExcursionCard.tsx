@@ -4,7 +4,7 @@ import { motion, useMotionValue, useSpring } from 'motion/react';
 import type { Excursion } from '../types';
 import { formatPrice } from '../lib/format';
 import { useLang } from '../i18n';
-import { ClockIcon, MapPinIcon, WhatsAppIcon } from './Icons';
+import { ChartIcon, ClockIcon, MapPinIcon, WhatsAppIcon } from './Icons';
 import { isConsult, originOf } from '../data/catalogMeta';
 
 export default function ExcursionCard({
@@ -84,7 +84,10 @@ export default function ExcursionCard({
               <ClockIcon className="h-3.5 w-3.5 text-norte-yellow-dark" />
               {tok(excursion.duration)}
             </span>
-            <span>{tok(excursion.difficulty)}</span>
+            <span className="inline-flex items-center gap-1.5">
+              <ChartIcon className="h-3.5 w-3.5 text-norte-yellow-dark" />
+              {t('det.difficulty').replace(':', '')} {tok(excursion.difficulty)}
+            </span>
           </div>
           <div className="mt-5 flex items-end justify-between">
             <div>

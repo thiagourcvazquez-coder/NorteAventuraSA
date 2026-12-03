@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { WhatsAppIcon } from './Icons';
+import { HomeIcon, UsersIcon, WhatsAppIcon } from './Icons';
 import { LangSwitch, useLang } from '../i18n';
 
 const LOGO_URL = '/img/2026/05/cropped-Logo-NA-transp-270x270.png';
 
 const links = [
-  { to: '/', key: 'nav.home', img: '/img/2025/03/IMG-20240503-WA0017.webp' },
-  { to: '/excursiones?origen=salta', key: 'nav.from_salta', img: '/img/2025/04/Salta-Cachi-Iglesia-de-San-Jose-de-Cachi-1.webp' },
-  { to: '/excursiones?origen=jujuy', key: 'nav.from_jujuy', img: '/img/2025/03/IMG-20240520-WA0124.webp' },
-  { to: '/nosotros', key: 'nav.about', img: '/img/2025/03/IMG-20240503-WA0026.webp' },
-  { to: '/contacto', key: 'nav.contact', img: '/img/2025/02/20220304_172731-scaled.webp' },
+  { to: '/', key: 'nav.home', icon: HomeIcon },
+  { to: '/excursiones?origen=salta', key: 'nav.from_salta', img: '/img/provincias/salta.svg' },
+  { to: '/excursiones?origen=jujuy', key: 'nav.from_jujuy', img: '/img/provincias/jujuy.svg' },
+  { to: '/nosotros', key: 'nav.about', icon: UsersIcon },
+  { to: '/contacto', key: 'nav.contact', icon: WhatsAppIcon },
 ] as const;
 
 export default function Header() {
@@ -141,12 +141,9 @@ export default function Header() {
                     <span className="display flex-1 text-[clamp(1.75rem,7.5vw,3rem)] text-norte-cream transition group-active:text-norte-yellow-dark">
                       {t(l.key)}
                     </span>
-                    <img
-                      src={l.img}
-                      alt=""
-                      loading="lazy"
-                      className="h-14 w-20 shrink-0 rounded-2xl object-cover ring-1 ring-white/15"
-                    />
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center text-norte-yellow-dark">
+                      {'img' in l ? <img src={l.img} alt="" className="h-14 w-14 object-contain" /> : <l.icon className="h-9 w-9" />}
+                    </span>
                   </Link>
                 </motion.div>
               ))}
