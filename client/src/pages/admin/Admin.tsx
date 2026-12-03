@@ -276,9 +276,9 @@ export default function Admin() {
             clearAdminToken();
             setLogged(false);
           }}
-          className="mx-3 mb-6 rounded-xl px-4 py-3 text-left text-sm font-bold text-norte-cream/60 transition hover:bg-white/10 hover:text-norte-cream"
+          className="mx-4 mb-6 rounded-full bg-red-600 px-5 py-3 text-center text-sm font-extrabold text-white transition hover:bg-red-700"
         >
-          Cerrar sesión →
+          Cerrar sesión
         </button>
       </aside>
 
@@ -319,17 +319,21 @@ export default function Admin() {
                 clearAdminToken();
                 setLogged(false);
               }}
-              className="w-full rounded-xl px-4 py-3 text-left text-sm font-bold text-norte-cream/60"
+              className="mt-2 w-full rounded-full bg-red-600 px-4 py-3 text-center text-sm font-extrabold text-white"
             >
-              Cerrar sesión →
+              Cerrar sesión
             </button>
           </nav>
         )}
 
         <header className="hidden items-center justify-between border-b border-norte-green/10 bg-white px-8 py-5 md:flex">
           <h1 className="display text-2xl text-norte-green">{current.label}</h1>
-          <a href="/" target="_blank" className="text-xs font-bold text-norte-gray hover:text-norte-green">
-            Ver sitio público →
+          <a
+            href="/"
+            target="_blank"
+            className="rounded-full bg-norte-green px-5 py-2.5 text-xs font-extrabold text-norte-cream transition hover:bg-norte-yellow hover:text-norte-green"
+          >
+            Ver sitio público
           </a>
         </header>
 
