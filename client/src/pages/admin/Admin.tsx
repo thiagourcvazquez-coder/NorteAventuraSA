@@ -248,7 +248,7 @@ export default function Admin() {
   return (
     <div className="flex min-h-screen bg-norte-cream">
       {/* Sidebar desktop */}
-      <aside className="hidden w-60 shrink-0 flex-col bg-norte-green md:flex">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col self-start overflow-y-auto bg-norte-green md:flex">
         <div className="flex items-center gap-3 px-6 py-7">
           <SunMark className="h-9 w-9 text-norte-yellow" />
           <p className="text-base font-extrabold uppercase leading-tight tracking-[0.14em] text-norte-cream">
