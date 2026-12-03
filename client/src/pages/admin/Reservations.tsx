@@ -236,7 +236,7 @@ export default function Reservations() {
                     <select
                       value={r.status}
                       onChange={(e) => setStatus(r.id, e.target.value)}
-                      className={`rounded-full px-3 py-1.5 text-xs font-bold outline-none ${st.cls}`}
+                      className={`cursor-pointer appearance-none rounded-full bg-[url("data:image/svg+xml;utf8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2012%208'%20fill='none'%20stroke='%23444'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='m1%201.5%205%205%205-5'/%3E%3C/svg%3E")] bg-[length:10px] bg-[position:right_14px_center] bg-no-repeat py-1.5 pl-3.5 pr-9 text-xs font-bold outline-none ${st.cls}`}
                     >
                       <option value="pending">Pendiente</option>
                       <option value="confirmed">Confirmada</option>

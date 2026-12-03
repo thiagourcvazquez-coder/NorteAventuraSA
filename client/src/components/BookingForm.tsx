@@ -388,6 +388,15 @@ export default function BookingForm({ excursion }: { excursion: Excursion }) {
               </button>
             ))}
           </div>
+          {payMethod === 'mercadopago' && (
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+              {['visa', 'mastercard', 'amex', 'naranja', 'cabal'].map((c) => (
+                <span key={c} className="flex h-9 w-14 items-center justify-center rounded-lg bg-white px-2 ring-1 ring-norte-green/15">
+                  <img src={`/img/tarjetas/${c}.svg`} alt={c} loading="lazy" className="max-h-6 w-full object-contain" />
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
