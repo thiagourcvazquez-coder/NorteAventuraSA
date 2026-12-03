@@ -3,7 +3,7 @@ import { motion, useMotionValue, useSpring } from 'motion/react';
 
 export default function Cursor() {
   const [enabled] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches,
+    () => typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1024px)').matches,
   );
   const [target, setTarget] = useState<{ label: string } | null>(null);
   const x = useMotionValue(-100);
