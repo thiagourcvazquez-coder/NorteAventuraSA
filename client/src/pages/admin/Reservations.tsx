@@ -32,7 +32,7 @@ function confirmationLink(r: ReservationRow, exName: string): string {
   const fecha = new Date(`${r.start_date}T12:00:00`).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const nombre = r.customer_name.split(' ')[0];
   const lines = [
-    `¡Hola ${nombre}! Te confirmamos tu reserva en Norte Aventura ✅`,
+    `¡Hola ${nombre}! Te confirmamos tu reserva en Norte Aventura`,
     '',
     `*${exName}*`,
     `Fecha: ${fecha}`,
