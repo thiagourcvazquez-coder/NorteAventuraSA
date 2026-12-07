@@ -283,7 +283,7 @@ export default function Finances() {
 
       {/* ============ BALANCE DEL MES ============ */}
       <div className={card}>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h3 className="display text-lg capitalize text-norte-cream">Balance de {periodLabel(month)}</h3>
           <MonthFilter value={month} onChange={setMonth} flexible tone="dark" />
         </div>
@@ -355,7 +355,7 @@ export default function Finances() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="display text-lg capitalize text-norte-cream">Movimientos de {periodLabel(month)}</h3>
           {!!monthRows.length && (
-            <div className="flex gap-2">
+            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
               <button
                 onClick={() =>
                   downloadCsv(
@@ -364,7 +364,7 @@ export default function Finances() {
                     monthRows.map((r) => [r.date, r.type === 'income' ? 'Ingreso' : 'Egreso', r.concept, r.category, METHOD_LABEL[r.method] ?? r.method, Number(r.amount), r.notes ?? '']),
                   )
                 }
-                className="rounded-full bg-norte-yellow px-4 py-1.5 text-xs font-extrabold text-norte-green transition hover:bg-white"
+                className="rounded-full bg-norte-yellow px-4 py-2 text-center text-xs font-extrabold text-norte-green transition hover:bg-white"
               >
                 Descargar Excel
               </button>
@@ -379,7 +379,7 @@ export default function Finances() {
                     rightCols: [4],
                   })
                 }
-                className="rounded-full bg-white/10 px-4 py-1.5 text-xs font-extrabold text-norte-cream transition hover:bg-white/20"
+                className="rounded-full bg-white/10 px-4 py-2 text-center text-xs font-extrabold text-norte-cream transition hover:bg-white/20"
               >
                 Imprimir / PDF
               </button>

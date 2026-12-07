@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { adminFetch } from '../../lib/api';
 import type { AdminExcursion } from './Admin';
-import MonthFilter from './MonthFilter';
+import MonthFilter, { periodLabel } from './MonthFilter';
+import { downloadCsv, printTable } from '../../lib/exportData';
 
 interface Period {
   views: number;
@@ -161,11 +162,59 @@ export default function Analytics({ excursions }: { excursions: AdminExcursion[]
   const devTotal = total(devices);
   const empty = cur && !cur.views && !clickTotal(cur);
 
+  /** Filas planas del mes para Excel y PDF. */
+  function reportRows(): (string | number)[][] {
+    if (!data || !cur || !prev) return [];
+    const r: (string | number)[][] = [
+      ['Resumen', 'Visitas', cur.views],
+      ['Resumen', 'Visitantes', cur.visitors],
+      ['Resumen', 'Clics para contactar', clickTotal(cur)],
+      ['Resumen', 'Reservas', data.reservations.count],
+      ['Resumen', 'Cobrado online', data.reservations.paid],
+      ['Mes anterior', 'Visitas', prev.views],
+      ['Mes anterior', 'Visitantes', prev.visitors],
+      ['Mes anterior', 'Reservas', data.previousReservations.count],
+    ];
+    cur.pages.forEach((p) => r.push(['Páginas más vistas', pageName(p.path), p.views]));
+    Object.entries(cur.clicks).sort((a, b) => b[1] - a[1]).forEach(([k, n]) => r.push(['Clics para contactar', CLICK_LABEL[k] ?? k, n]));
+    cur.sources.forEach((s) => r.push(['De dónde llegan', s.name === 'directo' ? 'Directo' : s.name, s.n]));
+    cur.countries.forEach((c) => r.push(['País', countryName(c.name), c.n]));
+    Object.entries(devices).forEach(([k, n]) => r.push(['Dispositivo', k, n]));
+    cur.daily.forEach((d) => r.push(['Visitas por día', d.d, d.views]));
+    return r;
+  }
+
   return (
     <div className="grid gap-5 p-5 sm:p-7 lg:grid-cols-4">
-      <div className="flex items-center justify-between lg:col-span-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:col-span-4">
         <h3 className="display text-xl capitalize text-norte-green">{monthLabel(month)}</h3>
-        <MonthFilter value={month} onChange={setMonth} />
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+          <MonthFilter value={month} onChange={setMonth} />
+          {data && cur && (
+            <div className="grid grid-cols-2 gap-2 sm:flex">
+              <button
+                onClick={() => downloadCsv(`estadisticas-${month}`, ['Sección', 'Concepto', 'Valor'], reportRows())}
+                className="rounded-full bg-norte-yellow px-4 py-2 text-center text-xs font-extrabold text-norte-green transition hover:bg-norte-yellow-dark"
+              >
+                Descargar Excel
+              </button>
+              <button
+                onClick={() =>
+                  printTable({
+                    title: 'Estadísticas',
+                    subtitle: `${periodLabel(month)} · visitas, clics y reservas`,
+                    headers: ['Sección', 'Concepto', 'Valor'],
+                    rows: reportRows(),
+                    rightCols: [2],
+                  })
+                }
+                className="rounded-full bg-norte-green px-4 py-2 text-center text-xs font-extrabold text-norte-cream transition hover:bg-norte-green-light"
+              >
+                Imprimir / PDF
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {error && <p className="rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-600 lg:col-span-4">{error}</p>}

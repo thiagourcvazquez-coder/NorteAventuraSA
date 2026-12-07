@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { GALLERIES } from '../../data/galleries';
 import { adminFetch } from '../../lib/api';
 import { formatPrice } from '../../lib/format';
+import { downloadCsv, printTable, todayStamp } from '../../lib/exportData';
 import type { AdminExcursion } from './Admin';
 import CoverFramer from './CoverFramer';
 import { FaqEditor, GalleryEditor, ImageUpload, SectionsEditor, type ExcursionContent } from './ContentFields';
@@ -379,6 +380,10 @@ export default function ExcursionEditor({
     setSaving(false);
   }
 
+  const exHeaders = ['Excursión', 'Lugar', 'Dificultad', 'Duración', 'Precio', 'Estado'];
+  const exRows = () =>
+    filtered.map((e) => [e.name, e.location, e.difficulty, e.duration, e.price ? formatPrice(e.price, 'es') : 'Consultar', e.is_active ? 'Activa' : 'Oculta']);
+
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3 px-5 py-4">
@@ -409,12 +414,26 @@ export default function ExcursionEditor({
             </button>
           )}
         </div>
-        <button
-          onClick={openNew}
-          className="ml-auto rounded-full bg-norte-yellow px-5 py-2 text-sm font-extrabold text-norte-green transition hover:bg-norte-yellow-dark"
-        >
-          + Nueva excursión
-        </button>
+        <div className="grid w-full grid-cols-2 gap-2 sm:ml-auto sm:flex sm:w-auto">
+          <button
+            onClick={() => downloadCsv(`excursiones-${todayStamp()}`, exHeaders, exRows())}
+            className="rounded-full bg-norte-green/10 px-4 py-2 text-center text-xs font-extrabold text-norte-green transition hover:bg-norte-green/20"
+          >
+            Descargar Excel
+          </button>
+          <button
+            onClick={() => printTable({ title: 'Excursiones', subtitle: `${filtered.length} excursiones`, headers: exHeaders, rows: exRows(), rightCols: [4] })}
+            className="rounded-full bg-norte-green/10 px-4 py-2 text-center text-xs font-extrabold text-norte-green transition hover:bg-norte-green/20"
+          >
+            Imprimir / PDF
+          </button>
+          <button
+            onClick={openNew}
+            className="col-span-2 rounded-full bg-norte-yellow px-5 py-2 text-center text-sm font-extrabold text-norte-green transition hover:bg-norte-yellow-dark"
+          >
+            + Nueva excursión
+          </button>
+        </div>
       </div>
       {err && <p className="px-5 pb-2 text-sm font-medium text-red-600">{err}</p>}
       <ul className="divide-y divide-norte-green/10">

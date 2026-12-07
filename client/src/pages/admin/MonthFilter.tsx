@@ -29,10 +29,11 @@ export default function MonthFilter({
   const years: number[] = [];
   for (let i = now.getFullYear() + 1; i >= first; i--) years.push(i);
 
+  // sm:w-auto para que en pantallas anchas no se estiren
   const cls =
     tone === 'dark'
-      ? 'rounded-lg bg-white/10 px-3 py-2 text-sm font-bold text-norte-cream outline-none transition hover:bg-white/15 focus:ring-2 focus:ring-norte-yellow/50 [&>option]:text-norte-green'
-      : 'rounded-lg border border-norte-green/20 bg-white px-3 py-2 text-sm font-bold text-norte-green outline-none transition focus:border-norte-yellow-dark focus:ring-2 focus:ring-norte-yellow/40';
+      ? 'w-full min-w-0 rounded-lg bg-white/10 sm:w-auto px-3 py-2 text-sm font-bold text-norte-cream outline-none transition hover:bg-white/15 focus:ring-2 focus:ring-norte-yellow/50 [&>option]:text-norte-green'
+      : 'w-full min-w-0 rounded-lg border border-norte-green/20 bg-white sm:w-auto px-3 py-2 text-sm font-bold text-norte-green outline-none transition focus:border-norte-yellow-dark focus:ring-2 focus:ring-norte-yellow/40';
 
   function setYear(ny: string) {
     if (!ny) return onChange('');
@@ -44,7 +45,7 @@ export default function MonthFilter({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
       <select value={m} onChange={(e) => setMonth(e.target.value)} className={cls} aria-label="Mes" disabled={flexible && !y}>
         {flexible && <option value="">Todo el año</option>}
         {MONTHS.map((n, i) => (

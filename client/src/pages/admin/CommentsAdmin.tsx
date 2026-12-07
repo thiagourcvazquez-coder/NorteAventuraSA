@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { adminFetch } from '../../lib/api';
 import type { AdminExcursion } from './Admin';
+import { downloadCsv, printTable, todayStamp } from '../../lib/exportData';
 
 interface CommentRow {
   id: string;
@@ -92,6 +93,13 @@ export default function CommentsAdmin({ excursions }: { excursions: AdminExcursi
   const pending = (rows ?? []).filter((r) => r.status === 'pending').length;
   const visible = filter === 'all' ? rows ?? [] : (rows ?? []).filter((r) => r.status === filter);
 
+  const exHeaders = ['Fecha', 'Autor', 'Lugar', 'Excursión', 'Estrellas', 'Estado', 'Comentario'];
+  const exRows = () =>
+    visible.map((r) => {
+      const ex = Array.isArray(r.excursions) ? r.excursions[0] : r.excursions;
+      return [r.created_at.slice(0, 10), r.author_name, r.author_location ?? '', ex?.name ?? '', r.rating ?? '', STATUS_LABEL[r.status]?.label ?? r.status, r.body];
+    });
+
   return (
     <div className="p-5 sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -115,12 +123,28 @@ export default function CommentsAdmin({ excursions }: { excursions: AdminExcursi
             </button>
           ))}
         </div>
-        <button
-          onClick={() => setShowForm((s) => !s)}
-          className="rounded-full bg-norte-green px-5 py-2 text-xs font-bold text-norte-cream transition hover:bg-norte-green-light"
-        >
-          {showForm ? 'Cerrar' : '+ Cargar testimonio'}
-        </button>
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+          <button
+            onClick={() => downloadCsv(`comentarios-${todayStamp()}`, exHeaders, exRows())}
+            disabled={!visible.length}
+            className="rounded-full bg-norte-yellow px-4 py-2 text-center text-xs font-extrabold text-norte-green transition hover:bg-norte-yellow-dark disabled:opacity-50"
+          >
+            Descargar Excel
+          </button>
+          <button
+            onClick={() => printTable({ title: 'Comentarios', subtitle: `${visible.length} comentarios`, headers: exHeaders, rows: exRows() })}
+            disabled={!visible.length}
+            className="rounded-full bg-norte-green/10 px-4 py-2 text-center text-xs font-extrabold text-norte-green transition hover:bg-norte-green/20 disabled:opacity-50"
+          >
+            Imprimir / PDF
+          </button>
+          <button
+            onClick={() => setShowForm((s) => !s)}
+            className="col-span-2 rounded-full bg-norte-green px-5 py-2 text-center text-xs font-bold text-norte-cream transition hover:bg-norte-green-light"
+          >
+            {showForm ? 'Cerrar' : '+ Cargar testimonio'}
+          </button>
+        </div>
       </div>
 
       {showForm && (

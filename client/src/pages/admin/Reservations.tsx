@@ -125,7 +125,7 @@ export default function Reservations() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-2 border-b border-norte-green/10 px-5 py-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-norte-green/10 px-4 py-3 sm:px-5">
         {(
           [
             ['all', `Todas (${inPeriod.length})`],
@@ -144,19 +144,22 @@ export default function Reservations() {
             {label}
           </button>
         ))}
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-col gap-2 pt-1 sm:ml-auto sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:pt-0">
           <button
             onClick={testMail}
             disabled={mailMsg === '…'}
-            className="rounded-full border border-norte-green/25 px-4 py-1.5 text-xs font-extrabold text-norte-green transition hover:bg-norte-green/5 disabled:opacity-60"
+            className="rounded-full border border-norte-green/25 px-4 py-2 text-center text-xs font-extrabold text-norte-green transition hover:bg-norte-green/5 disabled:opacity-60 sm:py-1.5"
           >
             Probar aviso por mail
           </button>
-          <span className="text-xs font-bold text-norte-gray">Excursiones de:</span>
-          <MonthFilter value={period} onChange={setPeriod} flexible />
+          <div className="flex w-full flex-col gap-1.5 sm:w-auto sm:flex-row sm:items-center sm:gap-2">
+            <span className="text-xs font-bold text-norte-gray">Excursiones de:</span>
+            <MonthFilter value={period} onChange={setPeriod} flexible />
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:flex">
           <button
             onClick={() => downloadCsv(`reservas-${period || todayStamp()}`, exHeaders, exRows)}
-            className="rounded-full bg-norte-yellow px-4 py-1.5 text-xs font-extrabold text-norte-green transition hover:bg-norte-yellow-dark"
+            className="rounded-full bg-norte-yellow px-4 py-2 text-center text-xs font-extrabold text-norte-green transition hover:bg-norte-yellow-dark sm:py-1.5"
           >
             Descargar Excel
           </button>
@@ -171,10 +174,11 @@ export default function Reservations() {
                 rightCols: [4, 5],
               })
             }
-            className="rounded-full bg-norte-green px-4 py-1.5 text-xs font-extrabold text-norte-cream transition hover:bg-norte-green-light"
+            className="rounded-full bg-norte-green px-4 py-2 text-center text-xs font-extrabold text-norte-cream transition hover:bg-norte-green-light sm:py-1.5"
           >
             Imprimir / PDF
           </button>
+          </div>
         </div>
       </div>
       {mailMsg && mailMsg !== '…' && (
