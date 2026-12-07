@@ -59,19 +59,11 @@ export default function ExcursionCard({
         <div className="absolute inset-0 bg-gradient-to-t from-norte-green-dark via-norte-green-dark/30 to-transparent opacity-90 transition group-hover:opacity-100" />
 
         <span
-          className={`absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-norte-cream/90 px-3 py-1.5 text-[11px] font-bold text-norte-green backdrop-blur ${
-            consult ? 'max-w-[calc(100%-8.5rem)]' : 'max-w-[calc(100%-2rem)]'
-          }`}
+          className={`absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-norte-cream/90 px-3 py-1.5 text-[11px] font-bold text-norte-green backdrop-blur max-w-[calc(100%-2rem)]`}
         >
           <MapPinIcon className="h-3 w-3 shrink-0" />
           <span className="truncate">{excursion.location}</span>
         </span>
-
-        {consult && (
-          <span className="absolute right-4 top-4 rounded-full bg-norte-yellow-dark px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-norte-green shadow-lg">
-            {t('card.consult_badge')}
-          </span>
-        )}
 
         <div className="absolute inset-x-0 bottom-0 p-6">
           <h3 className="text-xl font-extrabold leading-tight text-white">{excursion.name}</h3>
