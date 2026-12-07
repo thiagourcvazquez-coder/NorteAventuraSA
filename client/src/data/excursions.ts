@@ -7,7 +7,7 @@ import type { Excursion } from '../types';
 export const MAPS_QUERY: Record<string, string> = {
   'excursion-a-cachi-desde-salta': 'Cachi, Salta, Argentina',
   'salinas-grandes-purmamarca-desde-salta': 'Salinas Grandes, Jujuy, Argentina',
-  'cascada-escondida-san-lorenzo-salta': 'Cascada Escondida, San Lorenzo, Salta, Argentina',
+  'cascada-escondida-san-lorenzo-salta': 'San Lorenzo, Salta, Argentina',
   'humahuaca-hornocal': 'Cerro Hornocal, Humahuaca, Jujuy, Argentina',
   'tour-a-cafayate-desde-salta': 'Cafayate, Salta, Argentina',
   'city-tour-salta': 'Plaza 9 de Julio, Salta, Argentina',
@@ -20,7 +20,7 @@ export const MAPS_QUERY: Record<string, string> = {
   'cafayate-trekking-y-degustacion': 'Cafayate, Salta, Argentina',
   'tren-a-las-nubes-san-antonio-de-los-cobres-salta': 'San Antonio de los Cobres, Salta, Argentina',
   'tren-solar-quebrada-jujuy': 'Volcán, Jujuy, Argentina',
-  'cerro-elefante-salta': 'Cerro Elefante, Campo Quijano, Salta, Argentina',
+  'cerro-elefante-salta': 'San Lorenzo, Salta, Argentina',
   'castillos-de-huichaira-tilcara': 'Quebrada de Huichaira, Tilcara, Jujuy, Argentina',
   'traslado-aeropuerto-jujuy-tilcara': 'Aeropuerto Internacional Gobernador Horacio Guzmán, Jujuy, Argentina',
   'garganta-del-diablo-tilcara': 'Garganta del Diablo, Tilcara, Jujuy, Argentina',
