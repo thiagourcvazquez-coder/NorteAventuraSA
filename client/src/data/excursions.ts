@@ -13,7 +13,7 @@ export const MAPS_QUERY: Record<string, string> = {
   'city-tour-salta': 'Plaza 9 de Julio, Salta, Argentina',
   'trekking-andino-llamas-patapampa-tilcara': 'Patapampa, Tilcara, Jujuy, Argentina',
   'caravana-de-llamas-centro-de-interpetacion-tilcara': 'Tilcara, Jujuy, Argentina',
-  'excursion-humahuaca-hornocal-quebrada-de-las-senoritas': 'Uquía, Jujuy, Argentina',
+  'excursion-humahuaca-hornocal-quebrada-de-las-senoritas': 'Cerro Hornocal, Humahuaca, Jujuy, Argentina',
   'salinas-grandes-purmamarca-desde-tilcara': 'Salinas Grandes, Jujuy, Argentina',
   'excursion-iruya-desde-tilcara': 'Iruya, Salta, Argentina',
   'termas-de-jordan-un-tesoro-natural': 'Termas del Jordán, San Francisco, Jujuy, Argentina',
