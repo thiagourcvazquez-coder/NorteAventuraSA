@@ -31,7 +31,7 @@ const esc = (s: unknown) =>
 
 function siteUrl(): string {
   const u = (process.env.CLIENT_URL ?? '').split(',')[0].trim().replace(/\/+$/, '');
-  return /^https?:\/\//.test(u) ? u : u ? `https://${u}` : 'https://norte-aventura-salta.vercel.app';
+  return /^https?:\/\//.test(u) ? u : u ? `https://${u}` : 'https://www.norteaventura.com.ar';
 }
 
 /** Número para wa.me: solo dígitos y, si es un celular argentino sin el 9, se lo agrega. */
