@@ -310,7 +310,8 @@ app.get('/api/comments', async (_req, res) => {
     res.status(500).json({ error: 'No se pudieron cargar los comentarios' });
     return;
   }
-  res.json(data);
+  // El CDN de Vercel responde por nosotros: miles de visitas = 1 consulta por minuto a la base.
+  res.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300').json(data);
 });
 
 /**
