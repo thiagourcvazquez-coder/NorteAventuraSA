@@ -25,7 +25,9 @@ const allowedOrigins = process.env.CORS_ORIGIN
   .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 app.use(cors({ origin: allowedOrigins?.length ? allowedOrigins : true }));
-app.use(express.json({ limit: '6mb' }));
+// Solo la subida de fotos del panel necesita cuerpos grandes; el resto de la API, 50 KB.
+app.use('/api/admin/uploads', express.json({ limit: '6mb' }));
+app.use(express.json({ limit: '50kb' }));
 
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'norte-aventura-api', db: getSupabase() ? 'supabase' : 'none' });
@@ -51,8 +53,16 @@ app.post('/api/reservations', limitReserve, async (req, res) => {
     return;
   }
 
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.startDate))) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.startDate)) || Number.isNaN(Date.parse(String(b.startDate)))) {
     res.status(400).json({ error: 'startDate debe ser AAAA-MM-DD' });
+    return;
+  }
+  if (b.email && !/^[^\s@<>"]{1,64}@[^\s@<>"]{1,120}\.[^\s@<>"]{2,}$/.test(String(b.email).trim())) {
+    res.status(400).json({ error: 'Email inválido' });
+    return;
+  }
+  if (String(b.phone).replace(/\D/g, '').length < 6) {
+    res.status(400).json({ error: 'Teléfono inválido' });
     return;
   }
   // Se recorta cada texto: nadie necesita mandar 5 MB en el campo "hotel".
@@ -197,7 +207,7 @@ app.post('/api/payments/preference', limitPay, async (req, res) => {
     // El SDK de Mercado Pago trae el motivo real en message / cause / status.
     const err = e as { message?: string; status?: number; cause?: unknown };
     console.error('[payments] Error creando preferencia:', JSON.stringify({ message: err.message, status: err.status, cause: err.cause }));
-    res.status(502).json({ error: 'No se pudo crear el link de pago', detail: err.message ?? String(e) });
+    res.status(502).json({ error: 'No se pudo crear el link de pago' }); // el motivo real queda solo en el log
   }
 });
 

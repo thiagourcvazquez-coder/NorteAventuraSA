@@ -92,6 +92,10 @@ function toRow(body: Record<string, unknown>) {
     if (k === 'category') continue; // se resuelve aparte
     if (body[k] !== undefined) row[col] = body[k];
   }
+  // fotos: solo rutas del sitio o https (nada de javascript: ni data:)
+  for (const c of ['image_url', 'cover_url']) {
+    if (row[c] != null && row[c] !== '' && !/^(https:\/\/|\/(?!\/))/.test(String(row[c]))) row[c] = null;
+  }
   // encuadre de portada: solo "x y zoom" con números; cualquier otra cosa se descarta
   if (typeof row.cover_pos === 'string' && !/^\d{1,3}(\.\d+)? \d{1,3}(\.\d+)? \d(\.\d+)?$/.test(row.cover_pos)) row.cover_pos = null;
   return row;
