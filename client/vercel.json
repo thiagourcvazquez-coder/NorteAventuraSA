@@ -51,7 +51,17 @@
       "permanent": true
     },
     {
+      "source": "/producto/excursion-humahuaca-hornocal-quebrada-de-las-senoritas/",
+      "destination": "/excursion/excursion-humahuaca-hornocal-quebrada-de-las-senoritas",
+      "permanent": true
+    },
+    {
       "source": "/producto/salinas-grandes-purmamarca-desde-tilcara",
+      "destination": "/excursion/salinas-grandes-purmamarca-desde-salta",
+      "permanent": true
+    },
+    {
+      "source": "/producto/salinas-grandes-purmamarca-desde-tilcara/",
       "destination": "/excursion/salinas-grandes-purmamarca-desde-salta",
       "permanent": true
     },
@@ -61,7 +71,17 @@
       "permanent": true
     },
     {
+      "source": "/producto/termas-de-jordan-un-tesoro-natural/",
+      "destination": "/excursion/termas-del-jordan-trekking-de-altura",
+      "permanent": true
+    },
+    {
       "source": "/producto/:slug",
+      "destination": "/excursion/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/producto/:slug/",
       "destination": "/excursion/:slug",
       "permanent": true
     },
@@ -71,12 +91,27 @@
       "permanent": true
     },
     {
+      "source": "/categoria-producto/:path*/",
+      "destination": "/excursiones",
+      "permanent": true
+    },
+    {
       "source": "/servicios",
       "destination": "/excursiones",
       "permanent": true
     },
     {
+      "source": "/servicios/",
+      "destination": "/excursiones",
+      "permanent": true
+    },
+    {
       "source": "/producto-categoria/:path*",
+      "destination": "/excursiones",
+      "permanent": true
+    },
+    {
+      "source": "/producto-categoria/:path*/",
       "destination": "/excursiones",
       "permanent": true
     },
