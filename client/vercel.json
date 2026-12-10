@@ -4,31 +4,98 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Strict-Transport-Security", "value": "max-age=31536000" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
-        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
+        },
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' https:; connect-src 'self' https://norte-aventura-sa.vercel.app https://*.supabase.co; frame-src https://www.google.com https://maps.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
         }
       ]
-    }
-    ,
+    },
     {
       "source": "/img/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
+        }
+      ]
     }
   ],
   "redirects": [
     {
+      "source": "/producto/excursion-humahuaca-hornocal-quebrada-de-las-senoritas",
+      "destination": "/excursion/excursion-humahuaca-hornocal-quebrada-de-las-senoritas",
+      "permanent": true
+    },
+    {
+      "source": "/producto/salinas-grandes-purmamarca-desde-tilcara",
+      "destination": "/excursion/salinas-grandes-purmamarca-desde-salta",
+      "permanent": true
+    },
+    {
+      "source": "/producto/termas-de-jordan-un-tesoro-natural",
+      "destination": "/excursion/termas-del-jordan-trekking-de-altura",
+      "permanent": true
+    },
+    {
+      "source": "/producto/:slug",
+      "destination": "/excursion/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/categoria-producto/:path*",
+      "destination": "/excursiones",
+      "permanent": true
+    },
+    {
+      "source": "/servicios",
+      "destination": "/excursiones",
+      "permanent": true
+    },
+    {
+      "source": "/producto-categoria/:path*",
+      "destination": "/excursiones",
+      "permanent": true
+    },
+    {
       "source": "/(.*)",
-      "has": [{ "type": "host", "value": "norte-aventura-salta.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "norte-aventura-salta.vercel.app"
+        }
+      ],
       "destination": "https://www.norteaventura.com.ar/$1",
       "permanent": true
     }
   ],
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }
