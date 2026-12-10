@@ -46,6 +46,11 @@
   ],
   "redirects": [
     {
+      "source": "/categoria-producto/:slug/",
+      "destination": "/excursiones",
+      "permanent": true
+    },
+    {
       "source": "/producto/excursion-humahuaca-hornocal-quebrada-de-las-senoritas",
       "destination": "/excursion/excursion-humahuaca-hornocal-quebrada-de-las-senoritas",
       "permanent": true
