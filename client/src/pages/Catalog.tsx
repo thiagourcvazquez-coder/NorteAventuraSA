@@ -24,12 +24,12 @@ export default function Catalog() {
   const en = lang === 'en';
   const notices = [
     ...av.blocked
-      .filter((b) => b.to >= today)
+      .filter((b) => b.to >= today && !b.slugs)
       .map((b) => ({
         key: `b${b.from}`,
         text: `${en ? 'Fully booked' : 'Sin cupo'}: ${b.from === b.to ? shortDate(b.from) : `${shortDate(b.from)} ${en ? 'to' : 'al'} ${shortDate(b.to)}`}${b.note ? ` · ${b.note}` : ''}`,
       })),
-    ...av.increases.map((i) => ({
+    ...av.increases.filter((i) => !i.slugs).map((i) => ({
       key: `i${i.from}`,
       text: `${en ? 'From' : 'Desde el'} ${shortDate(i.from)}: ${en ? 'prices' : 'precios'} +${i.type === 'percent' ? `${i.value}%` : formatPrice(i.value, lang)}${i.note ? ` · ${i.note}` : ''}`,
     })),

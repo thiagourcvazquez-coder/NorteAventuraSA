@@ -6,6 +6,8 @@ import { formatPrice } from '../lib/format';
 import { useLang } from '../i18n';
 import { ChartIcon, ClockIcon, MapPinIcon, WhatsAppIcon } from './Icons';
 import { isConsult, originOf } from '../data/catalogMeta';
+import { useAvailability } from '../hooks';
+import { appliesTo, shortDate } from '../lib/availability';
 
 export default function ExcursionCard({
   excursion,
@@ -20,6 +22,17 @@ export default function ExcursionCard({
   const consult = isConsult(excursion);
   const origin = originOf(excursion);
   const isBaseDoble = !!excursion.priceNote?.includes('x2');
+  const av = useAvailability();
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const en = lang === 'en';
+  const notices = [
+    ...av.blocked
+      .filter((b) => b.slugs && b.to >= todayIso && appliesTo(b, excursion.slug))
+      .map((b) => `${en ? 'Fully booked' : 'Sin cupo'} ${b.from === b.to ? shortDate(b.from) : `${shortDate(b.from)}${en ? '-' : ' al '}${shortDate(b.to)}`}`),
+    ...av.increases
+      .filter((i) => i.slugs && appliesTo(i, excursion.slug))
+      .map((i) => `${en ? 'From' : 'Desde'} ${shortDate(i.from)} +${i.type === 'percent' ? `${i.value}%` : formatPrice(i.value, lang)}`),
+  ];
   const ref = useRef<HTMLDivElement>(null);
   const rx = useSpring(useMotionValue(0), { stiffness: 220, damping: 20 });
   const ry = useSpring(useMotionValue(0), { stiffness: 220, damping: 20 });
@@ -64,6 +77,16 @@ export default function ExcursionCard({
           <MapPinIcon className="h-3 w-3 shrink-0" />
           <span className="truncate">{excursion.location}</span>
         </span>
+
+        {notices.length > 0 && (
+          <div className="absolute inset-x-4 top-14 flex flex-wrap gap-1.5">
+            {notices.slice(0, 3).map((n) => (
+              <span key={n} className="rounded-full bg-norte-yellow px-3 py-1 text-[11px] font-extrabold text-norte-green">
+                {n}
+              </span>
+            ))}
+          </div>
+        )}
 
         <div className="absolute inset-x-0 bottom-0 p-6">
           <h3 className="text-xl font-extrabold leading-tight text-white">{excursion.name}</h3>

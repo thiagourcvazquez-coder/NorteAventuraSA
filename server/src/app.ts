@@ -58,7 +58,7 @@ app.post('/api/reservations', limitReserve, async (req, res) => {
     res.status(400).json({ error: 'startDate debe ser AAAA-MM-DD' });
     return;
   }
-  if (await isDateBlocked(String(b.startDate))) {
+  if (await isDateBlocked(String(b.startDate), String(b.excursionSlug))) {
     res.status(409).json({ error: 'Esa fecha no tiene cupo. Elegí otro día.' });
     return;
   }

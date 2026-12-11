@@ -54,11 +54,11 @@ export default function BookingForm({ excursion }: { excursion: Excursion }) {
   const [startDate, setStartDate] = useState(tomorrow);
   // si el primer día disponible cae en una fecha sin cupo, se salta al siguiente libre
   useEffect(() => {
-    if (!isBlocked(av, startDate)) return;
+    if (!isBlocked(av, startDate, excursion.slug)) return;
     const d = new Date(`${startDate}T12:00:00`);
-    for (let i = 0; i < 400 && isBlocked(av, d.toISOString().slice(0, 10)); i++) d.setDate(d.getDate() + 1);
+    for (let i = 0; i < 400 && isBlocked(av, d.toISOString().slice(0, 10), excursion.slug); i++) d.setDate(d.getDate() + 1);
     setStartDate(d.toISOString().slice(0, 10));
-  }, [av, startDate]);
+  }, [av, startDate, excursion.slug]);
   const [people, setPeople] = useState(2);
   const [customerName, setCustomerName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -227,7 +227,7 @@ export default function BookingForm({ excursion }: { excursion: Excursion }) {
       <div className="mt-5 grid grid-cols-2 gap-3">
         <div>
           <label className={labelCls}>{t('bk.date')}</label>
-          <DatePicker value={startDate} onChange={setStartDate} min={tomorrow} isDisabled={(d) => isBlocked(av, d)} light />
+          <DatePicker value={startDate} onChange={setStartDate} min={tomorrow} isDisabled={(d) => isBlocked(av, d, excursion.slug)} light />
         </div>
         <div>
           <label className={labelCls}>{t('bk.people')}</label>

@@ -363,7 +363,7 @@ export default function Admin() {
                 <ExcursionEditor list={list} error={error} reload={loadExcursions} />
               </div>
             )}
-            {tab === 'sitio' && <SiteEditor />}
+            {tab === 'sitio' && <SiteEditor excursions={list} />}
           </div>
         </main>
       </div>
