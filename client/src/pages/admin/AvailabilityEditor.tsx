@@ -5,28 +5,8 @@ import { formatPrice } from '../../lib/format';
 import { EMPTY_AVAILABILITY, adjustValue, parseAvailability, todayLocal, shortDate, type Availability, type PriceIncrease } from '../../lib/availability';
 import type { AdminExcursion } from './Admin';
 
-const PAGE = 10;
 const field = 'rounded-lg border border-norte-green/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-norte-yellow-dark';
 const pillBtn = 'rounded-full px-4 py-2 text-xs font-extrabold transition';
-
-/** Botones de página: 10 reglas por página. */
-function Pager({ page, total, onPage }: { page: number; total: number; onPage: (p: number) => void }) {
-  const pages = Math.max(1, Math.ceil(total / PAGE));
-  if (pages <= 1) return null;
-  return (
-    <div className="mt-4 flex items-center gap-3">
-      <button disabled={page <= 0} onClick={() => onPage(page - 1)} className={`${pillBtn} bg-norte-green/10 text-norte-green disabled:opacity-40`}>
-        Anterior
-      </button>
-      <span className="text-xs font-bold text-norte-gray">
-        Página {page + 1} de {pages} · {total} en total
-      </span>
-      <button disabled={page >= pages - 1} onClick={() => onPage(page + 1)} className={`${pillBtn} bg-norte-green/10 text-norte-green disabled:opacity-40`}>
-        Siguiente
-      </button>
-    </div>
-  );
-}
 
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DAYS = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
@@ -146,7 +126,7 @@ export default function AvailabilityEditor({ excursions }: { excursions: AdminEx
   const [anchor, setAnchor] = useState<string | null>(null);
   // panel del día
   const [q, setQ] = useState('');
-  const [page, setPage] = useState(0);
+  const [listView, setListView] = useState<'todas' | 'elegidas' | 'faltan'>('todas');
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [note, setNote] = useState('');
   const [incKind, setIncKind] = useState<'up' | 'down'>('up');
@@ -172,12 +152,11 @@ export default function AvailabilityEditor({ excursions }: { excursions: AdminEx
     () => excursions.filter((e) => `${e.name} ${e.location}`.toLowerCase().includes(q.trim().toLowerCase())),
     [excursions, q],
   );
-  const pageItems = shown.slice(page * PAGE, page * PAGE + PAGE);
+  const listed = shown.filter((e) => listView === 'todas' || (listView === 'elegidas') === picked.has(e.slug));
   const days = useMemo(() => (sel ? eachDay(sel.from, sel.to) : []), [sel]);
 
   function pick(day: string) {
     if (day < today) return;
-    setPage(0);
     if (!multi) setSel({ from: day, to: day });
     else if (anchor === null) {
       setAnchor(day);
@@ -285,7 +264,6 @@ export default function AvailabilityEditor({ excursions }: { excursions: AdminEx
             onClick={() => {
               setView({ y: ty, m: tm - 1 });
               setSel({ from: today, to: today });
-              setPage(0);
             }}
             className={`${pillBtn} bg-norte-green/10 text-norte-green hover:bg-norte-green/20`}
           >
@@ -326,8 +304,7 @@ export default function AvailabilityEditor({ excursions }: { excursions: AdminEx
                 value={q}
                 onChange={(e) => {
                   setQ(e.target.value);
-                  setPage(0);
-                }}
+                    }}
                 placeholder="Buscar excursión"
                 className={`${field} w-full sm:w-80`}
               />
@@ -380,15 +357,35 @@ export default function AvailabilityEditor({ excursions }: { excursions: AdminEx
                 </div>
               </div>
 
+              <div className="flex flex-wrap items-center gap-2">
+                {(
+                  [
+                    ['todas', `Todas (${shown.length})`],
+                    ['elegidas', `Elegidas (${shown.filter((e) => picked.has(e.slug)).length})`],
+                    ['faltan', `Sin elegir (${shown.filter((e) => !picked.has(e.slug)).length})`],
+                  ] as const
+                ).map(([k, label]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setListView(k)}
+                    aria-pressed={listView === k}
+                    className={`${pillBtn} ${listView === k ? 'bg-norte-green text-norte-cream' : 'bg-norte-green/10 text-norte-green hover:bg-norte-green/20'}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
               <div className="space-y-3">
-                {pageItems.length === 0 && <p className="rounded-2xl bg-white p-4 text-sm text-norte-gray">No hay excursiones con ese nombre.</p>}
-                {pageItems.map((e) => {
+                {listed.length === 0 && <p className="rounded-2xl bg-white p-4 text-sm text-norte-gray">No hay excursiones para mostrar con este filtro.</p>}
+                {listed.map((e) => {
                   const n = blockedDays(e.slug);
                   const incs = incsOf(e.slug);
                   const full = n > 0 && n === days.length;
                   const status = n === 0 ? 'Se puede reservar' : full ? 'No se puede reservar' : `No se puede reservar ${n} de ${days.length} días`;
                   return (
-                    <div key={e.slug} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-white px-4 py-4">
+                    <div key={e.slug} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-white px-4 py-3">
                       <input type="checkbox" checked={picked.has(e.slug)} onChange={() => togglePick(e.slug)} aria-label={`Elegir ${e.name}`} className="h-4 w-4 shrink-0 accent-[#1f3a1d]" />
                       <p className="min-w-0 flex-1 text-sm font-extrabold text-norte-green">{e.name}</p>
                       <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${n > 0 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}`}>{status}</span>
@@ -425,7 +422,6 @@ export default function AvailabilityEditor({ excursions }: { excursions: AdminEx
                   );
                 })}
               </div>
-              <Pager page={page} total={shown.length} onPage={setPage} />
             </div>
           )}
         </div>
