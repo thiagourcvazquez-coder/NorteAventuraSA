@@ -92,28 +92,30 @@ export function applyBlocked(
   return mergeBlocked([...keep, ...rebuilt]);
 }
 
-/** Pone (spec) o quita (null) el aumento que arranca en `from` para `targets`. */
+/** Cambio de precio: quita los que cumplan `match` para `targets` y, si hay `spec`, pone el nuevo. */
 export function applyIncrease(
   rules: PriceIncrease[],
-  from: string,
   targets: string[],
-  spec: { type: 'percent' | 'amount'; value: number; note?: string } | null,
+  spec: Omit<PriceIncrease, 'slugs'> | null,
   all: string[],
+  match: (r: PriceIncrease) => boolean,
 ): PriceIncrease[] {
   const next: PriceIncrease[] = [];
   for (const r of rules) {
-    if (r.from !== from) {
+    if (!match(r)) {
       next.push(r);
       continue;
     }
     const rest = (r.slugs ?? all).filter((s) => !targets.includes(s));
     if (rest.length) next.push({ ...r, slugs: norm(rest, all) });
   }
-  if (spec) next.push({ from, ...spec, note: spec.note || undefined, slugs: norm(targets, all) });
-  // junta los iguales (mismo día, tipo, monto y motivo)
+  if (spec) next.push({ ...spec, note: spec.note || undefined, slugs: norm(targets, all) });
+  // junta los iguales (mismas fechas, tipo, monto y motivo)
   const out: PriceIncrease[] = [];
   for (const r of next) {
-    const same = out.find((p) => p.from === r.from && p.type === r.type && p.value === r.value && (p.note ?? '') === (r.note ?? ''));
+    const same = out.find(
+      (p) => p.from === r.from && (p.to ?? '') === (r.to ?? '') && p.type === r.type && p.value === r.value && (p.note ?? '') === (r.note ?? ''),
+    );
     if (!same) out.push({ ...r });
     else if (!same.slugs || !r.slugs) same.slugs = undefined;
     else same.slugs = [...new Set([...same.slugs, ...r.slugs])];

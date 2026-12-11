@@ -3,7 +3,7 @@ import { getSupabase } from './supabase.js';
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 interface Blocked { from: string; to: string; note?: string; slugs?: string[] }
-interface Increase { from: string; type: 'percent' | 'amount'; value: number; note?: string; slugs?: string[] }
+interface Increase { from: string; to?: string; type: 'percent' | 'amount'; value: number; note?: string; slugs?: string[] }
 
 /** Deja solo datos válidos (fechas AAAA-MM-DD, montos positivos) y recorta los textos. */
 export function sanitizeAvailability(raw: unknown): { blocked: Blocked[]; increases: Increase[] } {
@@ -16,8 +16,17 @@ export function sanitizeAvailability(raw: unknown): { blocked: Blocked[]; increa
     .filter((b) => DATE.test(b.from) && DATE.test(b.to) && b.to >= b.from && b.slugs?.length !== 0);
   const increases = (Array.isArray(o.increases) ? o.increases : [])
     .slice(0, 500)
-    .map((i: Increase) => ({ from: String(i?.from), type: i?.type, value: Math.round(Number(i?.value) * 100) / 100, note: note(i?.note), slugs: slugs(i?.slugs) }))
-    .filter((i) => DATE.test(i.from) && (i.type === 'percent' || i.type === 'amount') && i.value > 0 && i.value < 1e7 && i.slugs?.length !== 0);
+    .map((i: Increase) => ({ from: String(i?.from), type: i?.type, value: Math.round(Number(i?.value) * 100) / 100, note: note(i?.note), slugs: slugs(i?.slugs), to: i?.to ? String(i.to) : undefined }))
+    .filter(
+      (i) =>
+        DATE.test(i.from) &&
+        (!i.to || (DATE.test(i.to) && i.to >= i.from)) &&
+        (i.type === 'percent' || i.type === 'amount') &&
+        i.value !== 0 &&
+        Math.abs(i.value) < 1e7 &&
+        !(i.type === 'percent' && i.value <= -100) &&
+        i.slugs?.length !== 0,
+    );
   return { blocked, increases };
 }
 

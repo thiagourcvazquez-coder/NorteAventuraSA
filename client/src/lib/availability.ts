@@ -2,7 +2,8 @@ import { supabase } from './supabase';
 
 /** slugs vacío/ausente = todas las excursiones */
 export interface BlockedRange { from: string; to: string; note?: string; slugs?: string[] }
-export interface PriceIncrease { from: string; type: 'percent' | 'amount'; value: number; note?: string; slugs?: string[] }
+/** Cambio de precio desde `from` (hasta `to` si es temporal, para siempre si no). value > 0 sube, value < 0 baja. */
+export interface PriceIncrease { from: string; to?: string; type: 'percent' | 'amount'; value: number; note?: string; slugs?: string[] }
 export interface Availability { blocked: BlockedRange[]; increases: PriceIncrease[] }
 
 export const EMPTY_AVAILABILITY: Availability = { blocked: [], increases: [] };
@@ -20,8 +21,8 @@ export function parseAvailability(raw: unknown): Availability {
       .filter((b: BlockedRange) => DATE.test(b?.from) && DATE.test(b?.to) && b.to >= b.from)
       .map((b: BlockedRange) => ({ from: b.from, to: b.to, note: b.note ? String(b.note).slice(0, 80) : undefined, slugs: cleanSlugs(b.slugs) }));
     const increases = (Array.isArray(o?.increases) ? o.increases : [])
-      .filter((i: PriceIncrease) => DATE.test(i?.from) && (i.type === 'percent' || i.type === 'amount') && Number(i.value) > 0)
-      .map((i: PriceIncrease) => ({ from: i.from, type: i.type, value: Number(i.value), note: i.note ? String(i.note).slice(0, 80) : undefined, slugs: cleanSlugs(i.slugs) }));
+      .filter((i: PriceIncrease) => DATE.test(i?.from) && (!i.to || (DATE.test(i.to) && i.to >= i.from)) && (i.type === 'percent' || i.type === 'amount') && Number(i.value) !== 0 && !(i.type === 'percent' && Number(i.value) <= -100))
+      .map((i: PriceIncrease) => ({ from: i.from, to: i.to || undefined, type: i.type, value: Number(i.value), note: i.note ? String(i.note).slice(0, 80) : undefined, slugs: cleanSlugs(i.slugs) }));
     return { blocked, increases };
   } catch {
     return EMPTY_AVAILABILITY;
@@ -47,9 +48,15 @@ export function getAvailability(): Promise<Availability> {
 /** ¿La regla vale para esta excursión? Sin lista = todas. */
 export const appliesTo = (e: { slugs?: string[] }, slug: string) => !e.slugs || e.slugs.includes(slug);
 
-/** Texto corto de una regla de aumento, ej. "+15%". */
-export const increaseLabel = (i: PriceIncrease, money: (n: number) => string) =>
-  `+${i.type === 'percent' ? `${i.value}%` : money(i.value)}`;
+/** "+15%", "-10%", "+$5.000" */
+export const adjustValue = (i: PriceIncrease, money: (n: number) => string) =>
+  `${i.value < 0 ? '-' : '+'}${i.type === 'percent' ? `${Math.abs(i.value)}%` : money(Math.abs(i.value))}`;
+
+/** Un cambio temporal que ya terminó deja de mostrarse. */
+export const adjustActive = (i: PriceIncrease, today: string) => !i.to || i.to >= today;
+
+/** "1/1" o "1/1 al 15/1" */
+export const adjustWhen = (i: PriceIncrease, to = 'al') => (i.to && i.to !== i.from ? `${shortDate(i.from)} ${to} ${shortDate(i.to)}` : shortDate(i.from));
 
 export function isBlocked(av: Availability, iso: string, slug: string): boolean {
   return av.blocked.some((b) => iso >= b.from && iso <= b.to && appliesTo(b, slug));

@@ -7,7 +7,7 @@ import { useLang } from '../i18n';
 import { ChartIcon, ClockIcon, MapPinIcon, WhatsAppIcon } from './Icons';
 import { isConsult, originOf } from '../data/catalogMeta';
 import { useAvailability } from '../hooks';
-import { appliesTo, shortDate, todayLocal } from '../lib/availability';
+import { adjustActive, adjustValue, adjustWhen, appliesTo, shortDate, todayLocal } from '../lib/availability';
 
 export default function ExcursionCard({
   excursion,
@@ -30,8 +30,8 @@ export default function ExcursionCard({
       .filter((b) => b.slugs && b.to >= todayIso && appliesTo(b, excursion.slug))
       .map((b) => `${en ? 'Fully booked' : 'Sin cupo'} ${b.from === b.to ? shortDate(b.from) : `${shortDate(b.from)}${en ? '-' : ' al '}${shortDate(b.to)}`}`),
     ...av.increases
-      .filter((i) => i.slugs && appliesTo(i, excursion.slug))
-      .map((i) => `${en ? 'From' : 'Desde'} ${shortDate(i.from)} +${i.type === 'percent' ? `${i.value}%` : formatPrice(i.value, lang)}`),
+      .filter((i) => i.slugs && adjustActive(i, todayIso) && appliesTo(i, excursion.slug))
+      .map((i) => `${i.to ? '' : en ? 'From ' : 'Desde '}${adjustWhen(i, en ? 'to' : 'al')} ${adjustValue(i, (n) => formatPrice(n, lang))}`),
   ];
   const ref = useRef<HTMLDivElement>(null);
   const rx = useSpring(useMotionValue(0), { stiffness: 220, damping: 20 });

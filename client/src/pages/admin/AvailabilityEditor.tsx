@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { adminFetch } from '../../lib/api';
 import { applyBlocked, applyIncrease, eachDay } from '../../lib/availabilityOps';
 import { formatPrice } from '../../lib/format';
-import { EMPTY_AVAILABILITY, parseAvailability, todayLocal, shortDate, type Availability, type PriceIncrease } from '../../lib/availability';
+import { EMPTY_AVAILABILITY, adjustValue, parseAvailability, todayLocal, shortDate, type Availability, type PriceIncrease } from '../../lib/availability';
 import type { AdminExcursion } from './Admin';
 
 const PAGE = 10;
@@ -35,11 +35,12 @@ const longDate = (v: string) => {
   const [y, m, d] = v.split('-').map(Number);
   return `${d} de ${MONTHS[m - 1]} de ${y}`;
 };
-const incText = (i: PriceIncrease) => `+${i.type === 'percent' ? `${i.value}%` : formatPrice(i.value)}`;
+const incText = (i: PriceIncrease) => adjustValue(i, (n) => formatPrice(n));
+const whenText = (i: PriceIncrease) => (i.to && i.to !== i.from ? `del ${shortDate(i.from)} al ${shortDate(i.to)}` : i.to ? `el ${shortDate(i.from)}` : `desde el ${shortDate(i.from)}`);
 
 type Sel = { from: string; to: string } | null;
 
-/** Calendario grande: cada día muestra si tiene fechas sin cupo o aumentos. */
+/** Calendario grande: cada día muestra cuántas excursiones tiene bloqueadas y si hay cambios de precio. */
 function BigCalendar({
   av,
   today,
@@ -101,7 +102,7 @@ function BigCalendar({
               type="button"
               disabled={past}
               onClick={() => onPick(day)}
-              aria-label={`${longDate(day)}${blocked.length ? ', con fecha sin cupo' : ''}${incs.length ? ', con aumento' : ''}`}
+              aria-label={`${longDate(day)}${blocked.length ? ', con excursiones bloqueadas' : ''}${incs.length ? ', con cambio de precio' : ''}`}
               aria-pressed={inSel}
               className={`flex min-h-16 flex-col items-stretch gap-1 rounded-xl p-1.5 text-left transition sm:min-h-24 sm:p-2 ${
                 inSel
@@ -114,12 +115,12 @@ function BigCalendar({
               <span className="text-sm font-extrabold sm:text-base">{d}</span>
               {blocked.length > 0 && (
                 <span className="truncate rounded-full bg-red-100 px-1.5 py-0.5 text-[9px] font-extrabold text-red-700 sm:text-[11px]">
-                  Sin cupo{allBlocked ? '' : ` · ${blockedCount}`}
+                  {allBlocked ? 'Todas bloqueadas' : `${blockedCount} bloqueada${blockedCount === 1 ? '' : 's'}`}
                 </span>
               )}
               {incs.length > 0 && (
                 <span className="truncate rounded-full bg-norte-yellow px-1.5 py-0.5 text-[9px] font-extrabold text-norte-green sm:text-[11px]">
-                  {incs.length === 1 ? incText(incs[0]) : `${incs.length} aumentos`}
+                  {incs.length === 1 ? incText(incs[0]) : `${incs.length} cambios`}
                 </span>
               )}
             </button>
@@ -148,8 +149,10 @@ export default function AvailabilityEditor({ excursions }: { excursions: AdminEx
   const [page, setPage] = useState(0);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [note, setNote] = useState('');
+  const [incKind, setIncKind] = useState<'up' | 'down'>('up');
   const [incType, setIncType] = useState<'percent' | 'amount'>('percent');
   const [incValue, setIncValue] = useState(10);
+  const [incForever, setIncForever] = useState(true);
 
   const all = useMemo(() => excursions.map((e) => e.slug), [excursions]);
 
@@ -193,7 +196,11 @@ export default function AvailabilityEditor({ excursions }: { excursions: AdminEx
   const blockedDays = (slug: string) =>
     days.filter((d) => av.blocked.some((b) => d >= b.from && d <= b.to && (!b.slugs || b.slugs.includes(slug)))).length;
   const incsOf = (slug: string) =>
-    sel ? av.increases.filter((i) => i.from >= sel.from && i.from <= sel.to && (!i.slugs || i.slugs.includes(slug))) : [];
+    sel ? av.increases.filter((i) => inEffect(i) && (!i.slugs || i.slugs.includes(slug))) : [];
+  /** El cambio de precio rige en alguno de los días elegidos. */
+  function inEffect(i: PriceIncrease) {
+    return !!sel && i.from <= sel.to && (!i.to || i.to >= sel.from);
+  }
 
   const setBlocked = (targets: string[], disable: boolean) => {
     if (!sel || !targets.length) return;
@@ -202,10 +209,17 @@ export default function AvailabilityEditor({ excursions }: { excursions: AdminEx
   const setIncrease = (targets: string[], on: boolean) => {
     if (!sel || !targets.length) return;
     if (on && !(incValue > 0)) return;
-    setAv({
-      ...av,
-      increases: applyIncrease(av.increases, sel.from, targets, on ? { type: incType, value: incValue, note: note.trim().slice(0, 80) } : null, all),
-    });
+    const spec = on
+      ? {
+          from: sel.from,
+          to: incForever ? undefined : sel.to,
+          type: incType,
+          value: incKind === 'down' ? -incValue : incValue,
+          note: note.trim().slice(0, 80),
+        }
+      : null;
+    // al poner uno nuevo se reemplaza el que arrancaba ese mismo día; al quitar, los que rigen en las fechas elegidas
+    setAv({ ...av, increases: applyIncrease(av.increases, targets, spec, all, on ? (r) => r.from === sel.from : inEffect) });
   };
   const togglePick = (slug: string) =>
     setPicked((p) => {
@@ -239,10 +253,10 @@ export default function AvailabilityEditor({ excursions }: { excursions: AdminEx
   return (
     <>
       <div className="pt-4">
-        <h2 className="display text-2xl text-norte-green">Calendario: fechas sin cupo y aumentos</h2>
+        <h2 className="display text-2xl text-norte-green">Calendario: fechas sin cupo y cambios de precio</h2>
         <p className="mt-1 max-w-2xl text-sm text-norte-gray">
-          Tocá un día del calendario. Abajo aparecen todas las excursiones para bloquearlas o ponerles un aumento desde esa fecha. Los cambios se ven
-          en el sitio cuando tocás Guardar. El aumento es solo un aviso: los precios se cambian en Excursiones.
+          Tocá un día del calendario. Abajo aparecen todas las excursiones para bloquearlas o cambiarles el precio (subirlo o bajarlo). Los cambios se ven
+          en el sitio cuando tocás Guardar. El cambio de precio es solo un aviso: los precios se cambian en Excursiones.
         </p>
       </div>
 
@@ -292,8 +306,8 @@ export default function AvailabilityEditor({ excursions }: { excursions: AdminEx
         )}
 
         <div className="flex flex-wrap gap-3 text-xs font-bold text-norte-gray">
-          <span className="rounded-full bg-red-100 px-3 py-1 text-red-700">Sin cupo</span>
-          <span className="rounded-full bg-norte-yellow px-3 py-1 text-norte-green">Aumento desde ese día</span>
+          <span className="rounded-full bg-red-100 px-3 py-1 text-red-700">Excursiones bloqueadas</span>
+          <span className="rounded-full bg-norte-yellow px-3 py-1 text-norte-green">Cambio de precio desde ese día</span>
           <span className="rounded-full bg-norte-green px-3 py-1 text-norte-cream">Día elegido</span>
         </div>
 
@@ -341,17 +355,27 @@ export default function AvailabilityEditor({ excursions }: { excursions: AdminEx
                   <input value={note} maxLength={80} onChange={(e) => setNote(e.target.value)} placeholder="Motivo (opcional)" className={`${field} min-w-0 flex-1`} />
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-bold text-norte-green">Aumento desde el {shortDate(sel.from)}:</span>
-                  <select value={incType} onChange={(e) => setIncType(e.target.value as 'percent' | 'amount')} className={field}>
+                  <span className="text-sm font-bold text-norte-green">Precio:</span>
+                  <select value={incKind} onChange={(e) => setIncKind(e.target.value as 'up' | 'down')} className={field} aria-label="Subir o bajar">
+                    <option value="up">Subir</option>
+                    <option value="down">Bajar</option>
+                  </select>
+                  <select value={incType} onChange={(e) => setIncType(e.target.value as 'percent' | 'amount')} className={field} aria-label="Porcentaje o monto">
                     <option value="percent">Porcentaje (%)</option>
                     <option value="amount">Monto ($)</option>
                   </select>
                   <input type="number" min={1} value={incValue || ''} onChange={(e) => setIncValue(Number(e.target.value))} placeholder="Cantidad" className={`${field} w-28`} />
+                  <select value={incForever ? 'forever' : 'only'} onChange={(e) => setIncForever(e.target.value === 'forever')} className={field} aria-label="Duración">
+                    <option value="forever">Desde el {shortDate(sel.from)}, para siempre</option>
+                    <option value="only">{sel.from === sel.to ? `Solo el ${shortDate(sel.from)}` : `Solo del ${shortDate(sel.from)} al ${shortDate(sel.to)}`}</option>
+                  </select>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
                   <button disabled={!targets.length || !(incValue > 0)} onClick={() => setIncrease(targets, true)} className="rounded-full bg-norte-green px-5 py-2 text-xs font-extrabold text-norte-cream transition hover:bg-norte-green-light disabled:opacity-40">
-                    Poner aumento
+                    Aplicar cambio de precio
                   </button>
                   <button disabled={!targets.length} onClick={() => setIncrease(targets, false)} className={`${pillBtn} bg-norte-green/10 text-norte-green hover:bg-norte-green/20 disabled:opacity-40`}>
-                    Quitar aumento
+                    Quitar cambio de precio
                   </button>
                 </div>
               </div>
@@ -383,17 +407,17 @@ export default function AvailabilityEditor({ excursions }: { excursions: AdminEx
                       </div>
                       {incs.length > 0 && (
                         <div className="flex w-full flex-wrap items-center gap-2 border-t border-black/5 pt-3">
-                          <span className="text-xs font-bold text-norte-gray">Aumento:</span>
+                          <span className="text-xs font-bold text-norte-gray">Precio:</span>
                           {incs.map((i) => (
                             <span key={`${i.from}${i.value}${i.type}`} className="rounded-full bg-norte-yellow px-3 py-1 text-xs font-extrabold text-norte-green">
-                              {incText(i)} desde {shortDate(i.from)}
+                              {incText(i)} {whenText(i)}
                             </span>
                           ))}
                           <button
-                            onClick={() => setAv({ ...av, increases: applyIncrease(av.increases, incs[0].from, [e.slug], null, all) })}
+                            onClick={() => setAv({ ...av, increases: applyIncrease(av.increases, [e.slug], null, all, inEffect) })}
                             className={`${pillBtn} bg-norte-green/10 text-norte-green hover:bg-norte-green/20`}
                           >
-                            Quitar aumento
+                            Quitar cambio
                           </button>
                         </div>
                       )}

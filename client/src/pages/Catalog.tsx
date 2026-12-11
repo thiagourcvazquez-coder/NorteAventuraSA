@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAvailability, useExcursions } from '../hooks';
-import { shortDate, todayLocal } from '../lib/availability';
+import { adjustActive, adjustValue, adjustWhen, shortDate, todayLocal } from '../lib/availability';
 import { formatPrice } from '../lib/format';
 import { usePageTitle } from '../lib/seo';
 import { useLang } from '../i18n';
@@ -29,9 +29,9 @@ export default function Catalog() {
         key: `b${b.from}`,
         text: `${en ? 'Fully booked' : 'Sin cupo'}: ${b.from === b.to ? shortDate(b.from) : `${shortDate(b.from)} ${en ? 'to' : 'al'} ${shortDate(b.to)}`}${b.note ? ` · ${b.note}` : ''}`,
       })),
-    ...av.increases.filter((i) => !i.slugs).map((i) => ({
-      key: `i${i.from}`,
-      text: `${en ? 'From' : 'Desde el'} ${shortDate(i.from)}: ${en ? 'prices' : 'precios'} +${i.type === 'percent' ? `${i.value}%` : formatPrice(i.value, lang)}${i.note ? ` · ${i.note}` : ''}`,
+    ...av.increases.filter((i) => !i.slugs && adjustActive(i, today)).map((i) => ({
+      key: `i${i.from}${i.to ?? ''}`,
+      text: `${i.to ? (en ? 'From' : 'Del') : en ? 'From' : 'Desde el'} ${adjustWhen(i, en ? 'to' : 'al')}: ${en ? 'prices' : 'precios'} ${adjustValue(i, (n) => formatPrice(n, lang))}${i.note ? ` · ${i.note}` : ''}`,
     })),
   ];
   usePageTitle(t('cat.title'));
