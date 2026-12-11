@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useExcursions } from '../hooks';
+import { useAvailability, useExcursions } from '../hooks';
+import { shortDate } from '../lib/availability';
+import { formatPrice } from '../lib/format';
 import { usePageTitle } from '../lib/seo';
 import { useLang } from '../i18n';
 import ExcursionCard from '../components/ExcursionCard';
@@ -16,7 +18,22 @@ const origenFilters: { value: 'todas' | CategorySlug; key: 'cat.all' | 'nav.from
 
 export default function Catalog() {
   const { excursions, loading } = useExcursions();
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const av = useAvailability();
+  const today = new Date().toISOString().slice(0, 10);
+  const en = lang === 'en';
+  const notices = [
+    ...av.blocked
+      .filter((b) => b.to >= today)
+      .map((b) => ({
+        key: `b${b.from}`,
+        text: `${en ? 'Fully booked' : 'Sin cupo'}: ${b.from === b.to ? shortDate(b.from) : `${shortDate(b.from)} ${en ? 'to' : 'al'} ${shortDate(b.to)}`}${b.note ? ` · ${b.note}` : ''}`,
+      })),
+    ...av.increases.map((i) => ({
+      key: `i${i.from}`,
+      text: `${en ? 'From' : 'Desde el'} ${shortDate(i.from)}: ${en ? 'prices' : 'precios'} +${i.type === 'percent' ? `${i.value}%` : formatPrice(i.value, lang)}${i.note ? ` · ${i.note}` : ''}`,
+    })),
+  ];
   usePageTitle(t('cat.title'));
   const [params, setParams] = useSearchParams();
   const origen = (params.get('origen') ?? 'todas') as 'todas' | CategorySlug;
@@ -48,6 +65,15 @@ export default function Catalog() {
       </PageBanner>
 
       <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
+        {notices.length > 0 && (
+          <div className="mb-6 flex flex-wrap gap-2">
+            {notices.map((n) => (
+              <span key={n.key} className="rounded-full bg-norte-yellow px-4 py-2 text-xs font-extrabold text-norte-green">
+                {n.text}
+              </span>
+            ))}
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-3">
           {origenFilters.map((f) => (
             <button

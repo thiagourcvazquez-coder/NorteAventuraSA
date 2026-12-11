@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import { getSupabase } from './supabase.js';
 import { safeEqual } from './security.js';
+import { resetAvailabilityCache, sanitizeAvailability } from './availability.js';
 import { buildReservationMail, mailEnabled, sendMail } from './mail.js';
 
 export const adminRouter = Router();
@@ -447,6 +448,16 @@ adminRouter.put('/site', async (req: Request, res: Response) => {
     return;
   }
   const body = (req.body ?? {}) as Record<string, unknown>;
+  if (body.availability !== undefined) {
+    const { error } = await supabase
+      .from('site_content')
+      .upsert({ key: 'availability', value: JSON.stringify(sanitizeAvailability(body.availability)), updated_at: new Date().toISOString() });
+    if (error) {
+      res.status(500).json({ error: error.message });
+      return;
+    }
+    resetAvailabilityCache();
+  }
   for (const key of SITE_KEYS) {
     if (body[key] === undefined) continue;
     const value = str(body[key], 1000);

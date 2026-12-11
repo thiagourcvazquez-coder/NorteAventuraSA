@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import PhoneField from './PhoneField';
 import type { Excursion } from '../types';
 import { formatPrice } from '../lib/format';
@@ -6,6 +6,8 @@ import { createReservation, createPaymentPreference } from '../lib/api';
 import { useLang } from '../i18n';
 import { WhatsAppIcon } from './Icons';
 import DatePicker from './ui/DatePicker';
+import { useAvailability } from '../hooks';
+import { isBlocked } from '../lib/availability';
 
 const inputCls =
   'w-full rounded-lg border border-norte-green/20 bg-white px-3 py-2.5 text-sm text-norte-green outline-none transition focus:border-norte-yellow-dark focus:ring-2 focus:ring-norte-yellow/40';
@@ -48,7 +50,15 @@ export default function BookingForm({ excursion }: { excursion: Excursion }) {
   const consultOnly = excursion.price === null;
   const [mode, setMode] = useState<Mode>(consultOnly ? 'whatsapp' : 'online');
   const [payMethod, setPayMethod] = useState<PayMethod>('mercadopago');
+  const av = useAvailability();
   const [startDate, setStartDate] = useState(tomorrow);
+  // si el primer día disponible cae en una fecha sin cupo, se salta al siguiente libre
+  useEffect(() => {
+    if (!isBlocked(av, startDate)) return;
+    const d = new Date(`${startDate}T12:00:00`);
+    for (let i = 0; i < 400 && isBlocked(av, d.toISOString().slice(0, 10)); i++) d.setDate(d.getDate() + 1);
+    setStartDate(d.toISOString().slice(0, 10));
+  }, [av, startDate]);
   const [people, setPeople] = useState(2);
   const [customerName, setCustomerName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -217,7 +227,7 @@ export default function BookingForm({ excursion }: { excursion: Excursion }) {
       <div className="mt-5 grid grid-cols-2 gap-3">
         <div>
           <label className={labelCls}>{t('bk.date')}</label>
-          <DatePicker value={startDate} onChange={setStartDate} min={tomorrow} light />
+          <DatePicker value={startDate} onChange={setStartDate} min={tomorrow} isDisabled={(d) => isBlocked(av, d)} light />
         </div>
         <div>
           <label className={labelCls}>{t('bk.people')}</label>

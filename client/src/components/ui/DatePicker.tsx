@@ -22,11 +22,14 @@ export default function DatePicker({
   value,
   onChange,
   min,
+  isDisabled,
   light = false,
 }: {
   value: string; // 'YYYY-MM-DD'
   onChange: (v: string) => void;
   min?: string;
+  /** Fechas que no se pueden elegir (sin cupo). */
+  isDisabled?: (iso: string) => boolean;
   light?: boolean;
 }) {
   const today = new Date();
@@ -69,7 +72,7 @@ export default function DatePicker({
   }
 
   function pick(v: string) {
-    if (min && v < min) return;
+    if ((min && v < min) || isDisabled?.(v)) return;
     onChange(v);
     setOpen(false);
   }
@@ -119,7 +122,7 @@ export default function DatePicker({
 
           <div className="grid grid-cols-7 gap-0.5">
             {cells.map((c) => {
-              const disabled = !!(min && c.iso < min);
+              const disabled = !!(min && c.iso < min) || !!isDisabled?.(c.iso);
               const isSel = c.iso === (value || todayIso);
               const isToday = c.iso === todayIso;
               return (

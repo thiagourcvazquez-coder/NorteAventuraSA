@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import { getSupabase } from './supabase.js';
+import { isDateBlocked } from './availability.js';
 import { buildWhatsAppUrl, type ReservationPayload } from './whatsapp.js';
 import { adminRouter } from './admin.js';
 import { getReviews } from './reviews.js';
@@ -55,6 +56,10 @@ app.post('/api/reservations', limitReserve, async (req, res) => {
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.startDate)) || Number.isNaN(Date.parse(String(b.startDate)))) {
     res.status(400).json({ error: 'startDate debe ser AAAA-MM-DD' });
+    return;
+  }
+  if (await isDateBlocked(String(b.startDate))) {
+    res.status(409).json({ error: 'Esa fecha no tiene cupo. Elegí otro día.' });
     return;
   }
   if (b.email && !/^[^\s@<>"]{1,64}@[^\s@<>"]{1,120}\.[^\s@<>"]{2,}$/.test(String(b.email).trim())) {

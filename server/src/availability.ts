@@ -1,0 +1,44 @@
+import { getSupabase } from './supabase.js';
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+interface Blocked { from: string; to: string; note?: string }
+interface Increase { from: string; type: 'percent' | 'amount'; value: number; note?: string }
+
+/** Deja solo datos válidos (fechas AAAA-MM-DD, montos positivos) y recorta los textos. */
+export function sanitizeAvailability(raw: unknown): { blocked: Blocked[]; increases: Increase[] } {
+  const o = (raw ?? {}) as { blocked?: unknown; increases?: unknown };
+  const note = (v: unknown) => (v ? String(v).trim().slice(0, 80) || undefined : undefined);
+  const blocked = (Array.isArray(o.blocked) ? o.blocked : [])
+    .slice(0, 60)
+    .map((b: Blocked) => ({ from: String(b?.from), to: String(b?.to || b?.from), note: note(b?.note) }))
+    .filter((b) => DATE.test(b.from) && DATE.test(b.to) && b.to >= b.from);
+  const increases = (Array.isArray(o.increases) ? o.increases : [])
+    .slice(0, 30)
+    .map((i: Increase) => ({ from: String(i?.from), type: i?.type, value: Math.round(Number(i?.value) * 100) / 100, note: note(i?.note) }))
+    .filter((i) => DATE.test(i.from) && (i.type === 'percent' || i.type === 'amount') && i.value > 0 && i.value < 1e7);
+  return { blocked, increases };
+}
+
+let cache: { at: number; blocked: Blocked[] } = { at: 0, blocked: [] };
+
+/** ¿La fecha está marcada como "sin cupo" en el panel? (se guarda 60 s en memoria) */
+export async function isDateBlocked(iso: string): Promise<boolean> {
+  if (Date.now() - cache.at > 60_000) {
+    const supabase = getSupabase();
+    if (!supabase) return false;
+    const { data } = await supabase.from('site_content').select('value').eq('key', 'availability').maybeSingle();
+    let blocked: Blocked[] = [];
+    try {
+      blocked = sanitizeAvailability(data?.value ? JSON.parse(data.value) : null).blocked;
+    } catch {
+      /* sin fechas bloqueadas */
+    }
+    cache = { at: Date.now(), blocked };
+  }
+  return cache.blocked.some((b) => iso >= b.from && iso <= b.to);
+}
+
+export function resetAvailabilityCache() {
+  cache = { at: 0, blocked: [] };
+}
