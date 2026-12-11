@@ -60,3 +60,9 @@ export function shortDate(iso: string): string {
   const [, m, d] = iso.split('-');
   return `${Number(d)}/${Number(m)}`;
 }
+
+/** Hoy en hora local (AAAA-MM-DD). toISOString daría el día siguiente a la noche en Argentina. */
+export function todayLocal(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}

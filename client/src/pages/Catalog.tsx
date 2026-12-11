@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAvailability, useExcursions } from '../hooks';
-import { shortDate } from '../lib/availability';
+import { shortDate, todayLocal } from '../lib/availability';
 import { formatPrice } from '../lib/format';
 import { usePageTitle } from '../lib/seo';
 import { useLang } from '../i18n';
@@ -20,7 +20,7 @@ export default function Catalog() {
   const { excursions, loading } = useExcursions();
   const { t, lang } = useLang();
   const av = useAvailability();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayLocal();
   const en = lang === 'en';
   const notices = [
     ...av.blocked

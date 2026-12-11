@@ -7,7 +7,7 @@ import { useLang } from '../i18n';
 import { ChartIcon, ClockIcon, MapPinIcon, WhatsAppIcon } from './Icons';
 import { isConsult, originOf } from '../data/catalogMeta';
 import { useAvailability } from '../hooks';
-import { appliesTo, shortDate } from '../lib/availability';
+import { appliesTo, shortDate, todayLocal } from '../lib/availability';
 
 export default function ExcursionCard({
   excursion,
@@ -23,7 +23,7 @@ export default function ExcursionCard({
   const origin = originOf(excursion);
   const isBaseDoble = !!excursion.priceNote?.includes('x2');
   const av = useAvailability();
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = todayLocal();
   const en = lang === 'en';
   const notices = [
     ...av.blocked
